@@ -24,6 +24,9 @@
     tailor-gui.enable = true;
   };
 
+  # Enable firmware update tool.
+  services.fwupd.enable = true;
+
   # Setup OpenCL for AMD GPU
   hardware.graphics.extraPackages = with pkgs; [ rocmPackages.clr.icd ];
 
