@@ -3,14 +3,11 @@
   pkgsUnstable,
   ...
 }:
+let
+  inherit (config) settings;
+in
 {
   ### Virtualisation ==========================================================
-  users.users.${config.settings.user.name}.extraGroups = [
-    # "docker" # If you do this, you dont need to run `sudo`
-    # but this gives root shell access.
-    "podman"
-  ];
-
   # Docker =================================
   virtualisation.docker = {
     enable = false;
@@ -69,6 +66,30 @@
     # };
   };
   # =======================================
+
+  ### User Settings ==========================================================
+  users.users.${settings.user.name} = {
+    # Extent the user `uid/gid` ranges to make podman work.
+    subUidRanges = [
+      {
+        startUid = 100000;
+        count = 65539;
+      }
+    ];
+    subGidRanges = [
+      {
+        startGid = 100000;
+        count = 65539;
+      }
+    ];
+
+    extraGroups = [
+      # "docker" # If you do this, you dont need to run `sudo`
+      # but this gives root shell access.
+
+      "podman"
+    ];
+  };
 
   security.pam.loginLimits = [
     {
