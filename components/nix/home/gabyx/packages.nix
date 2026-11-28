@@ -118,7 +118,8 @@ in
     pkgsUnstable.proton-pass-cli
     pkgsUnstable.bazecor # Dygma Defy Keyboard.
     pkgsUnstable.element-desktop # Matrix client.
-    pkgsUnstable.slack # Messaging app
+    # pkgsUnstable.slack # Messaging app
+    pkgsUnstable.google-chat-linux # Messaging app
     pkgsUnstable.ffmpeg # Movie converter
     pkgsUnstable.vlc # Movie player
     pkgsUnstable.amberol # Music player

@@ -6,6 +6,7 @@ assign [app_id="(?i).*zen.*"] $ws-web
 assign [app_id="(?i).*evolution.*"] $ws-mail
 
 assign [app_id="(?i).*slack.*"] $ws-comm
+assign [app_id="(?i).*google-chat-linux.*"] $ws-comm
 assign [app_id="(?i).*signal.*"] $ws-comm
 assign [app_id="(?i).*element.*"] $ws-comm
 
@@ -13,6 +14,7 @@ assign [app_id="(?i).*bitwarden.*"] $ws-creds
 
 # Some special setup for ws-comm:
 for_window [app_id="(?i).*slack.*"] layout tabbed
+for_window [app_id="(?i).*google-chat-linux.*"] layout tabbed
 for_window [app_id="(?i).*element.*"] layout tabbed
 for_window [app_id="(?i).*signal.*"] layout tabbed
 
