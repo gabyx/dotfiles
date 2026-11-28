@@ -14,7 +14,6 @@ exec $mail
 exec $web
 exec $comm
 exec $comm-matrix
-exec $comm-slack
 exec $creds
 
 exec gabyx windowing startup >~/.sway-startup.log 2>&1
