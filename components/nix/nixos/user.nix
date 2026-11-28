@@ -10,8 +10,13 @@ in
   imports = [ ./user-icon.nix ];
 
   config = {
-    ### User Settings ==========================================================
     users = {
+      users.root = {
+        shell = pkgs.zsh;
+        useDefaultShell = false;
+        openssh.authorizedKeys.keyFiles = config.settings.root.openssh.authKeyFiles;
+      };
+
       users.${cfg.name} = {
         shell = pkgs.zsh;
 

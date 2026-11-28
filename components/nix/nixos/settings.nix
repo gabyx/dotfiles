@@ -51,8 +51,8 @@ in
         };
 
         openssh.authKeyFiles = mkOption {
-          description = "The openssh public key files.";
-          default = [ ../../config/private_dot_ssh/readonly_gabyx_ed25519.pub ];
+          description = "The authorized public key files.";
+          default = [ ../../config/private_dot_ssh/private_readonly_gabyx_ed25519.pub ];
           type = types.listOf (
             types.oneOf [
               types.str
@@ -65,6 +65,25 @@ in
           description = "The chezmoi workspace to choose.";
           default = "private";
           type = types.str;
+        };
+      };
+
+      root = {
+        profile = mkOption {
+          description = "The home profile to load from homeModules.";
+          default = null;
+          type = types.nullOr types.str;
+        };
+
+        openssh.authKeyFiles = mkOption {
+          description = "The authorized public key files.";
+          default = [ ../../config/private_dot_ssh/private_readonly_gabyx_ed25519.pub ];
+          type = types.listOf (
+            types.oneOf [
+              types.str
+              types.path
+            ]
+          );
         };
       };
 

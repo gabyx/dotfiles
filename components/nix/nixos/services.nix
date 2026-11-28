@@ -46,13 +46,13 @@
 
     # Enable the OpenSSH daemon.
     openssh = {
-      enable = false;
+      enable = lib.mkForce false;
       ports = [ 50022 ];
       settings = {
         PermitRootLogin = "no";
         AllowUsers = [ config.settings.user.name ];
-        PasswordAuthentication = true;
-        KbdInteractiveAuthentication = true;
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
       };
     };
 
