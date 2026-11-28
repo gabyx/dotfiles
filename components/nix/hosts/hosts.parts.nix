@@ -65,6 +65,9 @@ let
   vm-gradient = mkSystem "vm-gradient" {
     system = "x86_64-linux";
   };
+  vm-nixbot = mkSystem "vm-nixbot" {
+    system = "x86_64-linux";
+  };
 in
 {
   flake.nixosConfigurations = {
@@ -75,6 +78,7 @@ in
 
       vm-desktop
       vm-gradient
+      vm-nixbot
       ;
   };
 

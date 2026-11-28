@@ -1,6 +1,6 @@
 { ... }:
 {
-  networking.hostName = "nixos-vm-gradient";
+  networking.hostName = "vm-gradient";
 
   settings = {
     user.profile = "home-vm";

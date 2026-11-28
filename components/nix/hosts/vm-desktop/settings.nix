@@ -1,6 +1,6 @@
 { ... }:
 {
-  networking.hostName = "nixos-vm";
+  networking.hostName = "vm-desktop";
 
   settings = {
     secrets.enable = false;

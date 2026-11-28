@@ -194,6 +194,21 @@
       url = "github:wavelens/gradient/latest";
     };
 
+    # Inputs for the `vm-nixbot` host.
+    # Not following `nixpkgs` to use the pre-built packages from their caches.
+    # Nix CI (successor of buildbot-nix).
+    nixbot = {
+      url = "github:Mic92/nixbot";
+    };
+    # S3-backed Nix binary cache.
+    niks3 = {
+      url = "github:Mic92/niks3";
+    };
+    # gRPC Nix store daemon (remote builder for nixbot).
+    nix-grpc-store = {
+      url = "github:Mic92/nix-grpc-store";
+    };
+
     # Tool to regulate CPU power.
     auto-cpufreq = {
       url = "github:AdnanHodzic/auto-cpufreq";
