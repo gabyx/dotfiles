@@ -93,6 +93,8 @@ let
       "discourse.nixos.org" = "*";
       "wiki.nixos.org" = "*";
 
+      "nvidia.com" = "*";
+
       "anthropic.com" = "*";
       "claude.com" = "*";
 
