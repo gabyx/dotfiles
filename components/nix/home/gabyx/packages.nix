@@ -23,6 +23,7 @@ in
     pkgsUnstable.git
     pkgsUnstable.git-lfs
     pkgsUnstable.git-town
+    pkgsUnstable.gh
     githooks
     pkgsUnstable.tig
     pkgsUnstable.seahorse
