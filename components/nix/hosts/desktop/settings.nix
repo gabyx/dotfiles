@@ -11,5 +11,9 @@
       };
       backups.data-personal.enable = true;
     };
+
+    networking = {
+      vpn.tailscale.client.enable = true;
+    };
   };
 }
