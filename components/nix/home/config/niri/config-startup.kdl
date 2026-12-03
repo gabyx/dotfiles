@@ -8,7 +8,7 @@ spawn-sh-at-startup "gabyx windowing display-manager 2>&1 > ~/.way-displays.log"
 spawn-at-startup "gabyx windowing notifications"
 
 spawn-at-startup "evolution"
-spawn-at-startup "google-chrome-stable"
+spawn-at-startup "zen"
 spawn-at-startup "signal-desktop"
 spawn-at-startup "element-desktop"
 spawn-at-startup "slack"
