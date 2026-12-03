@@ -1,10 +1,10 @@
 {
-  lib,
   self,
   self',
   inputs,
   inputs',
   config,
+  lib,
   pkgs,
   pkgsUnstable,
   system,
