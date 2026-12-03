@@ -88,9 +88,9 @@ func getDatasets() map[string][]*dataset {
 
 func addMountCmds(parent *cobra.Command) {
 	mountCmd := &cobra.Command{
-		Use:       "mount-zfs-disks [personal|work|music|backups|all]",
+		Use:       "mount-zfs-disks [personal|work|music|backups|all]...",
 		Short:     "Import all ZFS pools and mount the datasets (default: 'personal').",
-		Args:      cobra.MaximumNArgs(1),
+		Args:      cobra.OnlyValidArgs,
 		ValidArgs: datasetNames(),
 		RunE: func(_cmd *cobra.Command, args []string) error {
 			return mountZFSDisks(args, false)
@@ -98,9 +98,9 @@ func addMountCmds(parent *cobra.Command) {
 	}
 
 	unmountCmd := &cobra.Command{
-		Use:       "unmount-zfs-disks [personal|work|music|backups|all]",
+		Use:       "unmount-zfs-disks [personal|work|music|backups|all]...",
 		Short:     "Import all ZFS pools and unmount the datasets (default: 'personal').",
-		Args:      cobra.MaximumNArgs(1),
+		Args:      cobra.OnlyValidArgs,
 		ValidArgs: datasetNames(),
 		RunE: func(_cmd *cobra.Command, args []string) error {
 			return mountZFSDisks(args, true)
