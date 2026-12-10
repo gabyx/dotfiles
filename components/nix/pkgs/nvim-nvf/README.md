@@ -12,7 +12,7 @@ doing
 nix run "github:gabyx/dotfiles#nvim-gabyx" -- [--help]
 ```
 
-# Features
+## Features
 
 Almost everything astronvim has:
 

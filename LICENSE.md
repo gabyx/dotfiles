@@ -2,9 +2,9 @@
 
 _Version 2.0, January 2004_ _&lt;<http://www.apache.org/licenses/>&gt;_
 
-### Terms and Conditions for use, reproduction, and distribution
+## Terms and Conditions for use, reproduction, and distribution
 
-#### 1. Definitions
+### 1. Definitions
 
 “License” shall mean the terms and conditions for use, reproduction, and
 distribution as defined by Sections 1 through 9 of this document.

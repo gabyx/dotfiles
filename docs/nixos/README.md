@@ -287,7 +287,7 @@ root partition.
 
 1. Then, let NixOS figure out the hardware configuration:
 
-   ```
+   ```text
    sudo nixos-generate-config --root /mnt
    ```
 
@@ -498,5 +498,5 @@ should display a notification.
 
 ## Todos
 
-1. Use https://github.com/moverest/sway-interactive-screenshot which now
+1. Use <https://github.com/moverest/sway-interactive-screenshot> which now
    supports rofi.

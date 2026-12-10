@@ -40,22 +40,32 @@
         # Markdown, JSON, YAML, etc.
         programs.prettier = {
           enable = true;
+
+          # Markdown is formatted by rumdl-format.
+          excludes = [
+            "*.md"
+            "*.mdx"
+          ];
+
           settings = {
             printWidth = 80;
             tabWidth = 2;
             semi = false;
             singleQuote = false;
-            overrides = [
-              {
-                files = "*.md";
-                options = {
-                  proseWrap = "always";
-                  tabWidth = 2;
-                };
-              }
-            ];
           };
         };
+
+        programs.rumdl-format = {
+          enable = true;
+        };
+
+        # Wrap Markdown paragraphs at 80 columns.
+        settings.formatter.rumdl-format.options = [
+          "--config"
+          "line-length = 80"
+          "--config"
+          "MD013.reflow = true"
+        ];
 
         # Nix.
         programs.nixfmt.enable = true;

@@ -1,5 +1,7 @@
 # Global context
 
+Always use output-style: `ASD-STE100` otherwise use the below.
+
 ## Writing Style
 
 Applies to all prose: explanations, summaries, commit messages, comments, docs.

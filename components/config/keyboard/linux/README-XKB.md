@@ -2,7 +2,7 @@
 
 [Read here](docs/own-keyboard-in-x11-german.html).
 
-# English: A simple, humble but comprehensive guide to XKB for linux
+## English: A simple, humble but comprehensive guide to XKB for linux
 
 [Read here](./docs/a-simple-humble-but-comprehensive-guide-to-xkb-for-linux.html).
 
@@ -22,7 +22,7 @@ or here as markdown
 If you answered _yes_ to some of my questions then this article is definitely
 for you. I’m not a guru but I’m here to share what I’ve learned so far.
 
-## Under the hood
+### Under the hood
 
 Linux, during the booting process, goes through several stages called _init_ and
 they are numbered from 1 to 5.
@@ -44,7 +44,7 @@ software responsible for handling your keyboard settings and layouts.
 /etc/X11/xorg.conf is the configuration file for the X service in which it’s
 possible to set some configuration settings for XKB in this way:
 
-```
+```text
 Section "InputClass"
         Identifier "system-keyboard"
         MatchIsKeyboard "on"
@@ -58,7 +58,7 @@ EndSection
 You will find millions of this examples on the internet but look at my /etc/X11
 directory on Linux Mint 17.1
 
-```
+```text
 $ tree
 .
 ├── app-defaults
@@ -156,7 +156,7 @@ especially when there is complicated monitor setup.
 
 Anyway, good news: there is no need to write your own xorg.conf.
 
-## Where does the “magic” happen?
+### Where does the “magic” happen?
 
 In two places:
 
@@ -165,7 +165,7 @@ In two places:
 
 This is my _/etc/default/keyboard_
 
-```
+```text
 XKBMODEL="kinesis"
 XKBLAYOUT="us,us"
 XKBVARIANT="kinesis\_adv\_dvorak\_it,rus"
@@ -178,7 +178,7 @@ right now, keep reading. I’ll come back to this later.
 
 The directory /usr/share/X11/xkb hosts the configuration files for XKB :
 
-```
+```text
 $ cd /usr/share/X11/xkb
 $ tree -L 2
 .
@@ -203,7 +203,7 @@ _cinnamon-settings keyboard_
 When you click the + button to add a new layout, the shown list of layouts comes
 from parsing the configuration files stored in _/usr/share/X11/xkb/_
 
-## Some terminology
+### Some terminology
 
 Before going ahead let’s get clear on some terms:
 
@@ -238,7 +238,7 @@ a key-code. Which is a number. You can see this by using the _xev_ program
 included in the _x11-utils_ package. From a terminal launch “_xev -event
 keyboard”_ to see it in action. For instance by hit «a» you will see:
 
-```
+```text
 **KeyPress** event, serial 28, synthetic NO, window 0x2a00001,
     root 0x29a, subw 0x0, time 88951134, (191,-3), root:(195,993),
     state 0x0, **keycode 38** (keysym 0x61, a), same\_screen YES,
@@ -273,7 +273,7 @@ Modifiers are used to perform alterations on regular characters:
   modifier» + «è» see the «{» character? that’s «3rd level modifier» + «SHIFT» +
   «è»
 
-## The configuration directory
+### The configuration directory
 
 The configuration files contained in _/usr/share/X11/xkb_ can be divided in 3
 groups accordingly to their aim:
@@ -282,7 +282,7 @@ groups accordingly to their aim:
 2. files to configure the key mapping and the keyboard layout
 3. files to enable the configuration
 
-```
+```text
 ├── geometry      # this is group 1├── keycodes      # this is group 2
 
 ├── rules         # this is group 3├── symbols       # this is group 2
@@ -311,7 +311,7 @@ Let me show you better.
 
 This is a chunk from _keycodes/evdev :_
 
-```
+```text
  <TLDE> = 49;
  <BKSP> = 22;
 ```
@@ -323,7 +323,7 @@ It’s binding:
 
 This is a chunk from _symbols/us_
 
-```
+```text
 key <TLDE> { \[ grave, asciitilde \] };
 key <BKSP> { \[ BackSpace, BackSpace \] };\[
 ```
@@ -346,7 +346,7 @@ it will be displayed as _Kinesis Advantage (Dvorak US Custom)_ and it includes a
 parent layout variant named _us(kinesis_adv_dvorak_it)_ which is, again, child
 of the _us_ layout. And it performs no modification to the parent behavior.
 
-```
+```text
 xkb\_symbols "kinesis\_adv\_dvorak\_it\_custom" {
  name\[Group1\] = "Kinesis Advantage (Dvorak US Custom)";
  include "us(kinesis\_adv\_dvorak\_it)"
@@ -371,7 +371,7 @@ Anyway let’s focus on the QWERTY US layout: in base.lst, look for “English (
 and you will see these lines of which the first one is introducing the layout
 identifier “**us”**:
 
-```
+```text
 ! layout
   **us**              English (US)
 ...
@@ -382,7 +382,7 @@ identifier “**us”**:
 
 in base.xml, look for “English (US)” and you will see these lines:
 
-```
+```text
 <layoutList>
     <**layout**\>
       <configItem>
@@ -413,7 +413,7 @@ It goes ahead with many variants. Basically the base.lst file is listing the
 layouts and their children (layout-variants) and the base.xml enriches the
 information about the parent layout and the layout variants.
 
-## Putting pieces together
+### Putting pieces together
 
 Once XKB is configured to load the specific “**us**” layout and the «\`» key is
 hit, this happens:
@@ -424,7 +424,7 @@ hit, this happens:
 3. XKB reads from the “us” layout rules written in “symbols/us” that <TLDE>
    corresponds to «\`» (or «~» if «SHIFT» is pressed) and returns the character.
 
-## How to change XKB configuration
+### How to change XKB configuration
 
 Whenever you modify any of the XKB files or when you want to try a different
 layout among those already available the best option is to open a terminal and
@@ -432,13 +432,13 @@ use _setxkbmap_ to load the changes on the fly.
 
 The simplest way is to run:
 
-```
+```text
 setxkbmap -layout us
 ```
 
 but if you want the QWERTY US layout and the DVORAK US variant you can use:
 
-```
+```text
 setxkbmap -layout us,us -variant ,dvorak
 ```
 
@@ -450,19 +450,19 @@ You can load any layout variant this way. To have a list of the layout variants
 currently available in your system, look for “xkb_symbols*”* in the “symbol/us”
 file: the following name is the variant name*.*
 
-```
+```text
 rgrep “xkb\_symbols” symbols/us
 ```
 
 Check your current XKB configuration with this:
 
-```
+```text
 setxkbmap -print -verbose 10
 ```
 
 You should see something resembling this:
 
-```
+```text
 Setting verbose level to 10
 locale is C
 Trying to load rules file ./rules/evdev...
@@ -491,43 +491,43 @@ xkb\_keymap {
 See the next paragraph to understand how to quickly switch between a different
 layouts.
 
-## XKB options
+### XKB options
 
 When running setxkbmap you can pass some options that can be very useful. For
 instance you might want to specify that the «3rd level modifier» is the right
 Windows key.
 
-```
+```text
 setxkbmap -layout us,us -variant ,dvorak -option "lv3:rwin\_switch"
 ```
 
 If you have loaded more than one layout you will definitely need a shortcut
 (let’s say «ALT»+«SPACE») to loop through them, so:
 
-```
+```text
 setxkbmap -layout us,us -variant ,dvorak -option "lv3:rwin\_switch,grp:alt\_space\_toggle"
 ```
 
 **Note**: somehow XKB options are sticky. If you run again “setxkbmap -print
 -verbose 10” you will see that the option “lv3:rwin_switch” is duplicated:
 
-```
+```text
 options:    lv3:rwin\_switch,grp:alt\_space\_toggle,lv3:rwin\_switch
 ```
 
 To reset the options you need to run first the command:
 
-```
+```text
 setxkbmap -layout us,us -variant ,dvorak -option
 ```
 
 Then:
 
-```
+```text
 setxkbmap -layout us,us -variant ,dvorak -option "lv3:rwin\_switch,grp:alt\_space\_toggle"
 ```
 
-## Remapping keys
+### Remapping keys
 
 There are a number of ways to remap one or more keys of the keyboard.
 
@@ -551,14 +551,14 @@ changes permanent. (for inspiration, see my file above)
 _xmodmap_ is the most convenient way. Ex.: this will remap your Caps Lock into
 the Escape button:
 
-```
+```text
 xmodmap -e "keycode 66 = Escape"
 ```
 
 to make the remapping persistent you have to add the command in your ~/.Xmodmap
 file
 
-## Watch out
+### Watch out
 
 If you are a Gnome or Cinnamon user, be aware that these two window managers
 have their own way to handle the keyboard settings and layouts which override
@@ -568,7 +568,7 @@ the XKB configuration. I’m not sure what KDE and others do but I can tell that
 No worries though, there is a way to force Gnome or Cinnamon to use XKB instead.
 Adjust these commands to your needs and run them in the terminal.
 
-```
+```text
 gsettings set org.gnome.desktop.input-sources sources "\[('xkb', 'us+«variant\_name»'), ('xkb', 'us+«variant\_name»')\]"\# Update: 2017-10-25
 \# Ex.:
 \# gsettings set org.gnome.desktop.input-sources sources "\[('xkb', 'us+kinesis\_adv\_dvorak\_it'), ('xkb', 'us+rus')\]"
@@ -579,7 +579,7 @@ gsettings set org.gnome.desktop.input-sources sources "\[('xkb', 'us+«variant\_
 Check your Gnome or Cinnamon settings with the utility _dconf-editor (sudo
 apt-get install dconf-editor)_
 
-## Update: 2016–06–18
+### Update: 2016–06–18
 
 In [this tweet](https://twitter.com/ErgoEmacs/status/744008146797006848) I’ve
 been asked a smart question which goes like this:
