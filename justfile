@@ -39,10 +39,10 @@ ci *args:
 
 # Format the whole repository.
 [group("dev")]
-format:
+format *args:
     #!/usr/bin/env nu
     def --wrapped main [...args: string] {
-        ^nix fmt ...$args
+        ^nix fmt -- ...$args
     }
 
 # Eval the NixOS toplevel.
