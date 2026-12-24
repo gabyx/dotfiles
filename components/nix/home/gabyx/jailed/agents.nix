@@ -94,6 +94,7 @@ let
       "wiki.nixos.org" = "*";
 
       "nvidia.com" = "*";
+      "bootc.dev" = "*";
 
       "anthropic.com" = "*";
       "claude.com" = "*";
