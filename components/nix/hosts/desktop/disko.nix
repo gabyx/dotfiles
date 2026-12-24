@@ -88,7 +88,8 @@ in
                     "/swap" = {
                       mountpoint = "/swap";
                       # Creates a file `swapfile`.
-                      swap.swapfile.size = "75G";
+                      # 0.5 * mem.size for big systems.
+                      swap.swapfile.size = "32G";
                       mountOptions = [
                         "noatime"
                         "nodatacow"
