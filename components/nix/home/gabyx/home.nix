@@ -17,6 +17,7 @@
     ./packages.nix
     ./scripts.nix
     ./tmux.nix
+    ./shell.nix
     ./programs.nix
     ./services.nix
 

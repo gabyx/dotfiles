@@ -12,7 +12,6 @@ let
     cs:
     lib.map (p: (cs.try-ro-bind (cs.noescape p) (cs.noescape p))) [
       # Configs
-      "~/.config/fzf"
       "~/.config/git"
       "~/.config/git-town"
       "~/.config/hypr"

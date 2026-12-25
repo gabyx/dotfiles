@@ -40,7 +40,6 @@
     pkgsUnstable.tree
     pkgsUnstable.file
     pkgsUnstable.fzf
-    pkgsUnstable.fzf-git-sh
     pkgsUnstable.eza
 
     pkgsUnstable.netcat-gnu
