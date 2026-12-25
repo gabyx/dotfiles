@@ -18,6 +18,7 @@
     ./scripts.nix
     ./tmux.nix
     ./shell.nix
+    ./config.nix
     ./programs.nix
     ./services.nix
 
