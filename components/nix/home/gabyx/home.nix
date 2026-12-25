@@ -19,6 +19,8 @@
     ./tmux.nix
     ./shell.nix
     ./config.nix
+    ./git.nix
+    ./config/lf/previewer.nix
     ./programs.nix
     ./services.nix
 
