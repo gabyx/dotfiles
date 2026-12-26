@@ -44,6 +44,7 @@ let
       claude-code
       enter-shell
       pkgsUnstable.coreutils
+      pkgsUnstable.gnugrep
       pkgsUnstable.findutils
       pkgsUnstable.just
       pkgsUnstable.direnv
@@ -58,20 +59,14 @@ let
 
     rwDirs = [
       "$HOME/.config/claude"
-      "$HOME/.config/zsh/.antidote"
       "$HOME/.cache/nix"
     ];
 
     roFiles = [
       "/etc/os-release"
       "$HOME/.zshenv"
-      "$HOME/.config/zsh/.antidote"
-      "$HOME/.config/zsh/.zplugins"
-      "$HOME/.config/zsh/.zplugins-snapshot"
-      "$HOME/.config/zsh/.zshenv"
       "$HOME/.config/zsh/.zshrc"
-      "$HOME/.config/zsh/.p10k.zsh"
-      "$HOME/.config/zsh/.zshrc-keybindings.zsh"
+      "$HOME/.config/zsh/.zshenv"
     ];
 
     env = {
@@ -84,6 +79,7 @@ let
       GIT_AUTHOR_IDENT = "gabyx-agent";
       GIT_COMMITTER_IDENT = "gabyx-agent";
 
+      LANG = "en_US.UTF-8";
       LOCALE_ARCHIVE = "${pkgsUnstable.glibcLocales}/lib/locale/locale-archive";
       GITSTATUS_DAEMON = "$(realpath $GITSTATUS_DAEMON)";
     };

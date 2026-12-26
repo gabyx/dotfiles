@@ -10,7 +10,8 @@
   ];
 
   programs = {
-    direnv-instant.enable = true;
+    direnv-instant.enable = false;
+
     direnv = {
       enable = true;
       package = pkgs.direnv;

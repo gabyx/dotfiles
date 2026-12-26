@@ -29,11 +29,7 @@ let
       "~/.config/zathura"
       "~/.config/zsh"
 
-      "~/.ssh/sdsc-ordes-nix-cache-read"
-
-      "~/.gitconfig"
       "~/.githooks"
-      "~/.cargo"
       "~/.bashrc"
       "~/.zshenv"
       "~/.terminfo"
@@ -125,35 +121,41 @@ let
       (cs.set-env "CUSTOM_HISTFILE" "/tmp/.zsh_history")
       (cs.set-env "LOCALE_ARCHIVE" "${pkgs.glibcLocales}/lib/locale/locale-archive")
 
-      (cs.add-runtime ''
-        for arg in "$@"; do
-          shift
+      (cs.add-runtime
+        # Bash
+        ''
+          for arg in "$@"; do
+            shift
 
-          if [ -e "$arg" ]; then
-            full_path=$(readlink -f "$arg")
-            echo "Bind mounting '$full_path'."
-            RUNTIME_ARGS+=(--bind "$full_path" "$full_path")
-          fi
-        done
-      '')
+            if [ -e "$arg" ]; then
+              full_path=$(readlink -f "$arg")
+              echo "Bind mounting '$full_path'."
+              RUNTIME_ARGS+=(--bind "$full_path" "$full_path")
+            fi
+          done
+        ''
+      )
 
       # Nvim smart-split plugin does not detect the terminal.
       # It sends OSC sequence to the terminal but only if it detects it
       # Some missing pieces are not forwarding WEZTERM_ env vars.
       cs.no-new-session
-      (cs.add-runtime ''
-        # Nvim smart-split plugin does not detect the terminal.
-        # It sends OSC sequence to the terminal but only if it detects it
-        # Some missing pieces are not forwarding WEZTERM_ env vars.
-        if [ -n "$WEZTERM_PANE" ]; then
-          RUNTIME_ARGS+=(
-            --setenv WEZTERM_PANE "$WEZTERM_PANE"
-            --setenv TERM_PROGRAM "$TERM_PROGRAM"
-            --setenv WEZTERM_UNIX_SOCKET "$WEZTERM_UNIX_SOCKET"
-            --bind "$WEZTERM_UNIX_SOCKET" "$WEZTERM_UNIX_SOCKET"
-          )
-        fi
-      '')
+      (cs.add-runtime
+        # Bash
+        ''
+          # Nvim smart-split plugin does not detect the terminal.
+          # It sends OSC sequence to the terminal but only if it detects it
+          # Some missing pieces are not forwarding WEZTERM_ env vars.
+          if [ -n "$WEZTERM_PANE" ]; then
+            RUNTIME_ARGS+=(
+              --setenv WEZTERM_PANE "$WEZTERM_PANE"
+              --setenv TERM_PROGRAM "$TERM_PROGRAM"
+              --setenv WEZTERM_UNIX_SOCKET "$WEZTERM_UNIX_SOCKET"
+              --bind "$WEZTERM_UNIX_SOCKET" "$WEZTERM_UNIX_SOCKET"
+            )
+          fi
+        ''
+      )
     ]
   );
 in

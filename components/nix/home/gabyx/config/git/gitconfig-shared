@@ -1,5 +1,4 @@
 [alias]
-    is-lfs-tracked = ! \"{{ .git.toolsPath }}/git-scripts/is-lfs-tracked.sh\"
 
     make-executable = ! git add --chmod=+x -- \"$@\"
     cm = commit --signoff
