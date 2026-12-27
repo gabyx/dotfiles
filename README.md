@@ -67,16 +67,17 @@ The secrets are `age`-encrypted files in the submodule
 
 The recipients of each secret are in
 [`agenix-rules.nix`](components/nix/home/gabyx/config/agenix-rules.nix). To
-edit a secret and to re-encrypt all secrets use (in
-`components/nix/home/gabyx/config`):
+edit a secret and to re-encrypt all secrets use (in `components/secrets`):
 
 ```shell
-RULES=./agenix-rules.nix agenix -i <identity> -e ssh/config.age
-RULES=./agenix-rules.nix agenix -i <identity> -r
-just move-all-to-secrets
+just edit ssh/config.age
+just re-encrypt
 ```
 
-`just move-all-to-secrets` moves the edited files into the submodule and
+Both recipes get the main `age` key with `gabyx secret get` (Bitwarden or
+prompt, cached with the Yubikey `YUBIKEY_NAME` in
+`~/.config/agenix/identity.<yubikey>.age-fido`), run `agenix` and then
+`just move-all-to-secrets`, which moves the edited files into the submodule and
 recreates the symlinks.
 
 ### Encryption Key

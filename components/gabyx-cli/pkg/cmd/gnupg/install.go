@@ -78,7 +78,7 @@ func addInstallCmd(parent *cobra.Command) {
 	cmd.Flags().
 		StringVar(&args.keyCachePrefix, "key-cache", "",
 			"File prefix of the Yubikey-encrypted chezmoi age key "+
-				"(default: '~/.local/state/gabyx/gnupg-install/chezmoi-key').")
+				"(default: '~/.config/agenix/identity', shared with 'just re-encrypt' in 'components/secrets').")
 
 	parent.AddCommand(cmd)
 }
@@ -98,11 +98,7 @@ func setInstallDefaults(args *installArgs) error {
 	}
 
 	if args.keyCachePrefix == "" {
-		stateDir := os.Getenv("XDG_STATE_HOME")
-		if stateDir == "" {
-			stateDir = filepath.Join(home, ".local", "state")
-		}
-		args.keyCachePrefix = filepath.Join(stateDir, "gabyx", "gnupg-install", "chezmoi-key")
+		args.keyCachePrefix = filepath.Join(home, ".config", "agenix", "identity")
 	}
 
 	return nil
@@ -118,7 +114,7 @@ func install(args *installArgs) error {
 
 	identity, err := secretcmd.Get(
 		chezmoiKeyBwID, chezmoiKeyBwField, args.yubikey,
-		"Chezmoi encryption age identity: ", args.keyCachePrefix)
+		"Agenix encryption age identity: ", args.keyCachePrefix)
 	if err != nil {
 		return errors.AddContext(err, "could not get the chezmoi age key")
 	}
