@@ -11,7 +11,7 @@ let
   owner = config.services.niks3.user;
 in
 {
-  imports = [ inputs.niks3.nixosModules.niks3 ];
+  imports = [ inputs.vm-nixbot-niks3.nixosModules.niks3 ];
 
   age.secrets.niks3-api-token = {
     file = ../secrets/niks3-api-token.age;

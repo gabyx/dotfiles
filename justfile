@@ -132,6 +132,17 @@ update *args:
         ^nix flake update ...$args
     }
 
+# Generate the `flake.nix` from the `flake-file` options
+# in all `flake-*.parts.nix` files and update the lock file.
+[group("flake")]
+write-flake:
+    #!/usr/bin/env nu
+    def main [] {
+        cd "{{root_dir}}"
+        ^nix run --accept-flake-config ".#write-flake"
+        ^nix flake lock
+    }
+
 ## NixOS Commands to execute on NixOS systems =================================
 # Prints the NixOS version (based on nixpkgs repository).
 [group("nixos")]

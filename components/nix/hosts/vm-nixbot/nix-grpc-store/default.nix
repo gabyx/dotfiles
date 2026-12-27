@@ -16,8 +16,8 @@ let
 in
 {
   imports = [
-    inputs.nix-grpc-store.nixosModules.server
-    inputs.nix-grpc-store.nixosModules.client
+    inputs.vm-nixbot-nix-grpc-store.nixosModules.server
+    inputs.vm-nixbot-nix-grpc-store.nixosModules.client
   ];
 
   # Same token file as niks3, but readable by the daemon.
@@ -54,7 +54,7 @@ in
     ];
 
     niks3 = {
-      package = inputs.niks3.packages.${system}.niks3;
+      package = inputs.vm-nixbot-niks3.packages.${system}.niks3;
       url = "http://127.0.0.1:5751";
       tokenFile = config.age.secrets.nix-grpc-store-niks3-token.path;
       cacheUrl = "http://127.0.0.1:5751";

@@ -13,7 +13,7 @@ let
   url = "http://localhost:8080";
 in
 {
-  imports = [ inputs.gradient.nixosModules.default ];
+  imports = [ inputs.vm-gradient-gradient.nixosModules.default ];
 
   services.gradient = {
     enable = true;

@@ -30,7 +30,7 @@ let
   };
 in
 {
-  imports = [ inputs.nixbot.nixosModules.nixbot ];
+  imports = [ inputs.vm-nixbot-nixbot.nixosModules.nixbot ];
 
   age.secrets.nixbot-github-app-key = secret "nixbot-github-app-key";
   age.secrets.nixbot-github-webhook-secret = secret "nixbot-github-webhook-secret";
