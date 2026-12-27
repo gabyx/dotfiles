@@ -14,10 +14,9 @@
 <a href="https://github.com/gabyx/dotfiles"><img src="https://img.shields.io/github/stars/gabyx/dotfiles?style=social" alt="Give me a Star"></a>
 </p>
 
-These are my [dotfiles](config) managed with
-[chezmoi.io](https://www.chezmoi.io) for Linux and MacOS (and partially the
-other shit OS which desperately tries to convert itself into a \*nix OS) and
-[NixOS](nix) configurations for Desktop and VM.
+These are my dotfiles and [NixOS](components/nix) configurations for Desktop
+and VM. All configuration files are deployed with
+[Home Manager](https://github.com/nix-community/home-manager).
 
 ![Screenshot](./docs/nixos/docs/screenshot.png)
 
@@ -48,45 +47,43 @@ to your system or in a VM.
 
 ## Configuration Files
 
-To install configuration files we use [`chezmoi`](https://www.chezmoi.io):
+Home Manager installs the configuration files in
+[`components/nix/home/gabyx/config`](components/nix/home/gabyx/config) (see
+[`config.nix`](components/nix/home/gabyx/config.nix)) with `just switch`.
+
+### Secrets
+
+The secrets are `age`-encrypted files in the submodule
+[`components/secrets`](components/secrets). The `.age` files in
+`components/nix/home/gabyx/config` are symlinks into this submodule.
+
+- The NixOS agenix module decrypts the secrets in
+  [`secrets-list.nix`](components/nix/home/gabyx/config/secrets-list.nix) with
+  the host key `/persist/etc/ssh/host-ed25519` to `/run/agenix/<name>` (owner:
+  the user, see
+  [`secrets-user.nix`](components/nix/nixos/secrets-user.nix)).
+- Home Manager links them into `$HOME` (see
+  [`config-secrets.nix`](components/nix/home/gabyx/config-secrets.nix)).
+
+The recipients of each secret are in
+[`agenix-rules.nix`](components/nix/home/gabyx/config/agenix-rules.nix). To
+edit a secret and to re-encrypt all secrets use (in
+`components/nix/home/gabyx/config`):
 
 ```shell
-chezmoi init https://github.com/gabyx/chezmoi.git
-chezmoi diff
+RULES=./agenix-rules.nix agenix -i <identity> -e ssh/config.age
+RULES=./agenix-rules.nix agenix -i <identity> -r
+just move-all-to-secrets
 ```
 
-and to apply use
+`just move-all-to-secrets` moves the edited files into the submodule and
+recreates the symlinks.
 
-- For non encrypted files use (which is truly non-interactively, no passphrase
-  prompt)
+### Encryption Key
 
-  ```shell
-  just apply-configs-exclude-encrypted
-  ```
-
-- For encrypted files use (which might prompt for the passphrase):
-
-  ```shell
-  just apply-configs
-  ```
-
-### Minimal Requirements
-
-To deploy the configs you need the minimal stuff installed:
-
-- `findutils`
-- `delta`
-- `git`
-- `git-lfs`
-- `age`
-- `just`
-
-### Encryption
-
-Chezmoi is configured to use `age` as encryption tool with a secret private-key
-file
-[components/config/dot_config/chezmoi/key.age](components/config/dot_config/chezmoi/key.age)
-which was generated with:
+The main `age` key is the passphrase-encrypted file
+[`chezmoi/key.age`](components/nix/home/gabyx/config/chezmoi/key.age), which
+was generated with:
 
 ```shell
 age-keygen > key
@@ -94,25 +91,17 @@ age-keygen | tee | age -e --armor > key.age && rm key
 ```
 
 where the printed private key `P` acts as the passphrase to decrypt `key.age`.
+The file is encoded in human-readable PEM format (`--armor`). Its public key is
+a recipient of all secrets.
 
-This file `key.age` is encrypted and contains the private key for all `age`
-encryption in this repository. The file is encoded in human-readable PEM format
-(`--armor`).
+### GnuPG
 
-The file `key.age` is decrypted when `chezmoi apply` is run in a
-[_before_ hook](components/config/run_before_decrypt-private-key.sh) such that
-all encrypted files can be decrypted in one go. The decrypted key is then again
-deleted in a _after_
-hook](components/config/run_after_delete-decrypted-private-key.sh).
-
-The "passphrase" `P` can be stored into the login keyring to make
-`just cm apply` **pass non-interactively**:
+Home Manager links the age-encrypted PGP keys into `~/.config/gnupg` (the GnuPG
+home directory). Import them once into the keyring with:
 
 ```shell
-secret-tool store --label='Chezmoi Key-File Passphrase' chezmoi keyfile-private-key
+gabyx gnupg install
 ```
-
-Inspect the store with `seahorse`.
 
 ### Yubikey
 
@@ -127,18 +116,22 @@ Generate an `age` identity for `normal`,`s1`, `s2` Yubikeys for the
 `age-plugin-fido2-hmac`. Useful for `gabyx secret get`.
 
 ```bash
-age-plugin-fido2-hmac -g > ./components/config/config/age/gabyx-s1-fido2-hmac.identity
-just cm add --encrypt ./components/config/config/age/gabyx-s1-fido2-hmac.identity
+cd components/nix/home/gabyx/config
+age-plugin-fido2-hmac -g | RULES=./agenix-rules.nix agenix -e age/gabyx-s1-fido2-hmac.identity.age
+just move-all-to-secrets
 ```
+
+The identity file needs a rule in `agenix-rules.nix` and an entry in
+`secrets-list.nix`.
 
 Get a scecret from bitwarden or prompt and encrypt it with Yubikey to `--file`
-(e.g the chezmoi key file):
+(e.g. the main `age` key):
 
 ```bash
-gabyx secret get -y s1 -p "Enter the secret:" --file ~/.config/chezmoi/key
+gabyx secret get -y s1 -p "Enter the secret:" --file /tmp/key
 ```
 
-which produces `~/.config/chezmoi/key.s1.age-fido`.
+which produces `/tmp/key.s1.age-fido`.
 
 Adjust the `~/.config/yubikey/u2f_keys` file by generating the universal
 two-factor key with (adjust the right keys! in the file, needs to be one line
@@ -204,11 +197,11 @@ Skip to step 3 on a fresh system.
    rm -rf ~/.local/share/evolution
    ```
 
-1. Apply the two folders `~/.config/goa-1.0` and `~/.config/evolution/sources`
-   with (**uncomment the ignore in `.chezmoiignore`**).
+1. Copy the two folders `~/.config/goa-1.0` and `~/.config/evolution` from the
+   decrypted secrets in `/run/agenix` with:
 
    ```shell
-   just cm apply
+   gabyx secret apply-evolution
 
    find ~/.config/evolution/sources -type f -name "*.source" | \
       xargs -I {} sed -i -E "s@NeedsInitialSetup=false@NeedsInitialSetup=true@" {}
@@ -253,15 +246,13 @@ Skip to step 3 on a fresh system.
 
 #### Calendar Syncing for NextMeeting Script
 
-The script in
-[](./components/config/dot_config/waybar/scripts/executable_nextmeeting-khal.py)
+The command `gabyx waybar next-meeting`
+([`next-meeting.go`](./components/gabyx-cli/pkg/cmd/waybar/next-meeting.go))
 uses `khal` to read the synced calendar entries with `vdirsyncer` which runs
 periodically.
 
-It syncs google calendar and also the Outlook calendar over `davmail` which is
-[configured with this file](./components/config/dot_config/davmail/properties.tmpl).
-Davmail will popup a window for the OAuth authentication if the token is not
-there.
+It syncs google calendar and also the Outlook calendar over `davmail`. Davmail
+will popup a window for the OAuth authentication if the token is not there.
 
 #### Troubleshooting
 

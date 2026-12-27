@@ -65,7 +65,14 @@ func addGetCmd(parent *cobra.Command) {
 			return nil
 		},
 		RunE: func(_cmd *cobra.Command, _args []string) error {
-			return getSecret(&args)
+			secret, err := getSecret(&args)
+			if err != nil {
+				return err
+			}
+
+			_, _ = fmt.Fprintln(os.Stdout, secret)
+
+			return nil
 		},
 	}
 
@@ -86,31 +93,42 @@ func addGetCmd(parent *cobra.Command) {
 	parent.AddCommand(cmd)
 }
 
-func getSecret(args *getArgs) error {
+// Get returns a secret from Bitwarden or a prompt, cached with the Yubikey
+// `yubikey` in `<filePrefix>.<yubikey>.age-fido` (see 'gabyx secret get').
+func Get(bwID string, bwField string, yubikey string, promptTitle string, filePrefix string) (string, error) {
+	return getSecret(&getArgs{
+		bwID:       bwID,
+		bwField:    bwField,
+		yubikey:    yubikey,
+		prompt:     promptTitle,
+		filePrefix: filePrefix,
+	})
+}
+
+func getSecret(args *getArgs) (string, error) {
 	if !isYubikeyPresent() {
 		log.Info("No Yubikey present.")
 
 		secret, err := getBitwardenOrPrompt(args.bwID, args.bwField, args.prompt)
 		if err != nil {
-			return err
+			return "", err
 		}
 
-		_, _ = fmt.Fprintln(os.Stdout, secret)
 		log.Info("Secret retrieved.")
 
-		return nil
+		return secret, nil
 	}
 
 	log.Info("Yubikey seems present.")
 
 	identity, err := getFidoIdentity(args.yubikey, args.bwField)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	identityFile, err := writeTempFile(identity)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer func() { _ = os.Remove(identityFile) }()
 
@@ -122,18 +140,18 @@ func getSecret(args *getArgs) error {
 
 		err = writeEncryptedFile(args, identityFile, encFile)
 		if err != nil {
-			return err
+			return "", err
 		}
 	}
 
-	err = exec.NewCommandCtx(".").Check(gexec.ExtCmdAge, "-d", "-i", identityFile, encFile)
+	secret, err := exec.NewCommandCtx(".").Get(gexec.ExtCmdAge, "-d", "-i", identityFile, encFile)
 	if err != nil {
-		return errors.AddContext(err, "decrypting '%s' failed", encFile)
+		return "", errors.AddContext(err, "decrypting '%s' failed", encFile)
 	}
 
 	log.Info("Secret retrieved.")
 
-	return nil
+	return secret, nil
 }
 
 func isYubikeyPresent() bool {

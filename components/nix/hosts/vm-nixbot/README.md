@@ -156,7 +156,7 @@ evaluation with a TLS error.
 ## Secrets
 
 Secrets are in `./secrets/<service>-<subname>.age`, encrypted for the recipients
-in `./secrets/agenix-rules.nix` (the `chezmoi` age key and the VM host key
+in `./secrets/agenix-rules.nix` (the main age key and the VM host key
 `hostvm-nixbot`), and decrypted at boot with `/etc/ssh/ssh_host_ed25519_key`.
 Public keys and certificates are in `./secrets/public-keys.nix`.
 

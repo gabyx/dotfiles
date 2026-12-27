@@ -10,7 +10,6 @@
 [[allowlists]]
   description = "Random stuff."
   paths = [
-    '''components/config/.chezmoi.yaml.tmpl''',
     '''.*/tone3000-plugin''',
   ]
 

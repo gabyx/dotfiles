@@ -4,12 +4,12 @@ import (
 	iofs "io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"gabyx-cli/pkg/process"
 
 	"github.com/gabyx/quitsh/pkg/errors"
+	fs "github.com/gabyx/quitsh/pkg/filesystem"
 	"github.com/gabyx/quitsh/pkg/log"
 	"github.com/spf13/cobra"
 )
@@ -18,7 +18,8 @@ const longDescApplyEvolution = `
     Copies the Evolution and GNOME Online Accounts files, which the NixOS
     agenix module decrypted to '<agenix-dir>/{evolution,goa-1.0}', to
     '~/.config/{evolution,goa-1.0}' and overwrites existing files.
-    Each copy gets the permission bits of its source file.
+    Each copy gets the permission bits of its source file, the directories
+    'evolution/{mail,signatures,sources}' get the mode 0700.
     Nothing is decrypted. Home Manager does not link these files, because
     Evolution and goa-daemon rewrite them.
 `
@@ -26,6 +27,7 @@ const longDescApplyEvolution = `
 const (
 	permPrivateDir os.FileMode = 0o700
 	permDir        os.FileMode = 0o755
+	permFile       os.FileMode = 0o644
 )
 
 // The directories in the agenix directory which are copied.
@@ -113,7 +115,8 @@ func applyEvolution(args *applyEvolutionArgs) error {
 }
 
 // copyAgenixFiles copies all regular files in `<agenixDir>/{evolution,goa-1.0}`
-// to `<configDir>/<path relative to agenixDir>`.
+// to `<configDir>/<path relative to agenixDir>` and sets the mode 0700
+// on the directories `evolutionPrivateDirs`.
 func copyAgenixFiles(agenixDir string, configDir string, dryRun bool) error {
 	for _, dir := range evolutionDirs {
 		srcDir := filepath.Join(agenixDir, dir)
@@ -139,21 +142,40 @@ func copyAgenixFiles(agenixDir string, configDir string, dryRun bool) error {
 				return e
 			}
 
-			return copyAgenixFile(src, configDir, rel, dryRun)
+			return copyAgenixFile(src, filepath.Join(configDir, rel), dryRun)
 		})
 		if err != nil {
 			return errors.AddContext(err, "could not copy files in '%s'", srcDir)
 		}
 	}
 
+	if dryRun {
+		return nil
+	}
+
+	return setPrivateDirModes(configDir)
+}
+
+// setPrivateDirModes sets the mode 0700 on the existing directories
+// `evolutionPrivateDirs` in `configDir`.
+func setPrivateDirModes(configDir string) error {
+	for _, dir := range evolutionPrivateDirs {
+		p := filepath.Join(configDir, dir)
+		if !fs.Exists(p) {
+			continue
+		}
+
+		err := os.Chmod(p, permPrivateDir)
+		if err != nil {
+			return errors.AddContext(err, "could not set the mode of '%s'", p)
+		}
+	}
+
 	return nil
 }
 
-// copyAgenixFile copies `src` to `<configDir>/<rel>` over a temporary file
-// in the target directory and sets the permission bits of `src`.
-func copyAgenixFile(src string, configDir string, rel string, dryRun bool) error {
-	target := filepath.Join(configDir, rel)
-
+// copyAgenixFile copies `src` to `target` and sets the permission bits of `src`.
+func copyAgenixFile(src string, target string, dryRun bool) error {
 	info, err := os.Stat(src)
 	if err != nil {
 		return err
@@ -166,7 +188,7 @@ func copyAgenixFile(src string, configDir string, rel string, dryRun bool) error
 		return nil
 	}
 
-	err = ensureTargetDir(configDir, filepath.Dir(rel))
+	err = os.MkdirAll(filepath.Dir(target), permDir)
 	if err != nil {
 		return err
 	}
@@ -176,60 +198,17 @@ func copyAgenixFile(src string, configDir string, rel string, dryRun bool) error
 		return errors.AddContext(err, "could not read '%s'", src)
 	}
 
-	tmp, err := os.CreateTemp(filepath.Dir(target), "."+filepath.Base(target)+".*")
-	if err != nil {
-		return err
-	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
-
-	_, err = tmp.Write(content)
-	err = errors.Combine(err, tmp.Chmod(mode), tmp.Close())
-	if err != nil {
-		return errors.AddContext(err, "could not write '%s'", tmp.Name())
+	err = os.WriteFile(target, content, permFile) //nolint:gosec // Target below '~/.config'.
+	if err == nil {
+		// `WriteFile` does not change the mode of an existing file.
+		err = os.Chmod(target, mode)
 	}
 
-	err = os.Rename(tmp.Name(), target)
 	if err != nil {
-		return errors.AddContext(err, "could not move '%s' to '%s'", tmp.Name(), target)
+		return errors.AddContext(err, "could not write '%s'", target)
 	}
 
 	log.Info("Copied.", "target", target, "mode", mode.String())
-
-	return nil
-}
-
-// ensureTargetDir creates `<configDir>/<rel>` and all its parents below
-// `configDir`. The directories in `evolutionPrivateDirs` get mode 0700,
-// other new directories mode 0755.
-func ensureTargetDir(configDir string, rel string) error {
-	var dirs []string
-	for d := rel; d != "." && d != string(filepath.Separator); d = filepath.Dir(d) {
-		dirs = append(dirs, d)
-	}
-	slices.Reverse(dirs)
-
-	for _, d := range dirs {
-		p := filepath.Join(configDir, d)
-
-		if !slices.Contains(evolutionPrivateDirs, filepath.ToSlash(d)) {
-			err := os.MkdirAll(p, permDir)
-			if err != nil {
-				return err
-			}
-
-			continue
-		}
-
-		err := os.MkdirAll(p, permPrivateDir)
-		if err == nil {
-			// `MkdirAll` applies the umask and does not change an existing directory.
-			err = os.Chmod(p, permPrivateDir)
-		}
-
-		if err != nil {
-			return errors.AddContext(err, "could not create directory '%s'", p)
-		}
-	}
 
 	return nil
 }

@@ -15,6 +15,9 @@ const (
 	// Needed in: git, fileregexreplace (run over quitsh `git.NewCtx`).
 	ExtCmdGit = "git"
 
+	// Needed in: gnupg.
+	ExtCmdGpg = "gpg"
+
 	// Needed in: music.
 	ExtCmdChown = "chown"
 	ExtCmdLsblk = "lsblk"
@@ -51,7 +54,7 @@ const (
 	// Needed in: rofi, windowing.
 	ExtCmdCopyq = "copyq"
 
-	// Needed in: secret.
+	// Needed in: secret, gnupg.
 	ExtCmdAge   = "age"
 	ExtCmdBw    = "bw"
 	ExtCmdYkman = "ykman"

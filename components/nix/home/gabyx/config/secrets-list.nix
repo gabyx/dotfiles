@@ -56,8 +56,6 @@ in
 
   (config "rbw/config.json.age" "0644")
 
-  (config "restic/backup-pass.age" "0600")
-
   (config "vdirsyncer/google-calendar-client-id.age" "0600")
   (config "vdirsyncer/google-calendar-client-secret.age" "0600")
   (config "vdirsyncer/google-work-calendar-client-id.age" "0600")

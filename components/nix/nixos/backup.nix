@@ -287,7 +287,6 @@ in
               # Persistent Repos
               (persistDir "music")
 
-              (persistDir "repos/chezmoi")
               (persistDir "repos/applications")
               (persistDir "repos/gabyx")
               (persistDir "repos/notes")

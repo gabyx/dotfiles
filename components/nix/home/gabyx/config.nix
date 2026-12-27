@@ -48,6 +48,22 @@ let
     "vlc" # Writes `vlcrc`.
   ];
 
+  # Single files, each one symlink into the Nix store. The folder also
+  # contains secrets (see `config-secrets.nix`).
+  files = [
+    "khal/config"
+    "restic/general-excludes.txt"
+    "vdirsyncer/config"
+  ];
+
+  # Public SSH keys installed to `~/.ssh`.
+  sshPublicKeys = [
+    "codeberg_ed25519"
+    "gabyx_ed25519"
+    "gabyx_rsa"
+    "github_ed25519"
+  ];
+
   link = recursive: name: {
     inherit name;
     value = {
@@ -67,7 +83,16 @@ in
     ./config/lf/previewer.nix
   ];
 
-  xdg.configFile = lib.listToAttrs ((map (link false) folders) ++ (map (link true) recursiveFolders));
+  xdg.configFile = lib.listToAttrs (
+    (map (link false) folders) ++ (map (link true) recursiveFolders) ++ (map (link false) files)
+  );
+
+  home.file = lib.listToAttrs (
+    map (k: {
+      name = ".ssh/${k}.pub";
+      value.source = ./config/ssh + "/${k}.pub";
+    }) sshPublicKeys
+  );
 
   home.activation.copyConfigFolders = lib.hm.dag.entryAfter [ "writeBoundary" ] (
     lib.concatMapStrings copy copiedFolders
