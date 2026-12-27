@@ -1,7 +1,7 @@
 # Links the user secrets, which the NixOS agenix module decrypts to
 # `/run/agenix/<name>` (`nixos/secrets-user.nix`), into `$HOME`
 # and installs the GnuPG files.
-# The secrets are listed in `./config/secrets-list.nix`.
+# The secrets are listed in `../config/secrets-list.nix`.
 {
   config,
   lib,
@@ -10,13 +10,13 @@
   ...
 }:
 let
-  secrets = import ./config/secrets-list.nix;
+  secrets = import ../config/secrets-list.nix;
   linkedSecrets = builtins.filter (s: s ? target) secrets;
   secretName = s: lib.removeSuffix ".age" s.src;
 
-  # Reference a file in `./config`. The `.age` files are symlinks
+  # Reference a file in `../config`. The `.age` files are symlinks
   # into the `secrets` submodule.
-  configFile = rel: builtins.path { path = ./config + "/${rel}"; };
+  configFile = rel: builtins.path { path = ../config + "/${rel}"; };
 
   gnupgDir = "${config.xdg.configHome}/gnupg";
   gnupgKeys = [
@@ -27,7 +27,7 @@ let
 in
 {
   imports = [
-    ./config/activation-install-terminfo.nix
+    ../config/activation-install-terminfo.nix
   ];
 
   config = lib.mkIf osConfig.settings.secrets.enable {
@@ -65,7 +65,7 @@ in
         }
         {
           name = "gnupg/${k}-public.asc";
-          value.source = ./config/gnupg + "/${k}-public.asc";
+          value.source = ../config/gnupg + "/${k}-public.asc";
         }
       ]) gnupgKeys
     );

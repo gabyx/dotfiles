@@ -6,7 +6,7 @@
 }:
 let
   homeDir = config.home.homeDirectory;
-  gitDir = ./config/git;
+  gitDir = ../config/git;
   tools = gitDir + "/tools";
 
   diffTool = "nvim-gabyx";

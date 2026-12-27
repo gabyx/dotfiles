@@ -19,7 +19,7 @@
     ./config.nix
     ./config-secrets.nix
     ./git.nix
-    ./config/lf/previewer.nix
+    ../config/lf/previewer.nix
     ./programs.nix
     ./services.nix
 

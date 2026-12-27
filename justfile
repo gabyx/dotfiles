@@ -490,7 +490,7 @@ move-all-to-secrets:
     }
 
 # Move a file to the secrets folder.
-# A file in `nix/home/gabyx/config/<rel>` goes to `secrets/config/<rel>`,
+# A file in `nix/home/config/<rel>` goes to `secrets/config/<rel>`,
 # all other files `<file>` go to `secrets/<file>`.
 [private]
 [group("secrets")]
@@ -500,7 +500,7 @@ move-to-secrets file:
         cd "{{comp_dir}}"
 
         let file = ($file | str replace --regex '^\./' '')
-        let secret_rel = ($file | str replace --regex '^nix/home/gabyx/config/' 'config/')
+        let secret_rel = ($file | str replace --regex '^nix/home/config/' 'config/')
         let secret = $"secrets/($secret_rel)"
 
         let raw_d = ($file | path dirname)
@@ -516,7 +516,7 @@ move-to-secrets file:
 
 # Align file name of link to secrets.
 # A secret in `secrets/config/<rel>` is linked from
-# `nix/home/gabyx/config/<rel>`, all other secrets `secrets/<file>`
+# `nix/home/config/<rel>`, all other secrets `secrets/<file>`
 # from `<file>`.
 [private]
 [group("secrets")]
@@ -526,7 +526,7 @@ create-links-from-secrets file:
         cd "{{comp_dir}}"
 
         let file_rel = ($file | str replace --regex '^.*?secrets/' '')
-        let link = ($file_rel | str replace --regex '^config/' 'nix/home/gabyx/config/')
+        let link = ($file_rel | str replace --regex '^config/' 'nix/home/config/')
 
         let raw_d = ($link | path dirname)
         let d = if ($raw_d | is-empty) { "." } else { $raw_d }

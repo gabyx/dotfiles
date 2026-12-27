@@ -52,7 +52,7 @@ in
 
         openssh.authKeyFiles = mkOption {
           description = "The authorized public key files.";
-          default = [ ../home/gabyx/config/ssh/gabyx_ed25519.pub ];
+          default = [ ../home/config/ssh/gabyx_ed25519.pub ];
           type = types.listOf (
             types.oneOf [
               types.str
@@ -71,7 +71,7 @@ in
 
         openssh.authKeyFiles = mkOption {
           description = "The authorized public key files.";
-          default = [ ../home/gabyx/config/ssh/gabyx_ed25519.pub ];
+          default = [ ../home/config/ssh/gabyx_ed25519.pub ];
           type = types.listOf (
             types.oneOf [
               types.str

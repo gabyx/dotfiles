@@ -65,7 +65,7 @@ install.
   [Nix basics from the workshop](https://sdsc-ordes.github.io/technical-presentation/gh-pages/nix-workshop/part-1/#/title-slide).
 
 - The NixOS installation is customized using my
-  [`dotfiles`](../../components/nix/home/gabyx/config) which Home Manager
+  [`dotfiles`](../../components/nix/home/config) which Home Manager
   installs. I intentionally strike a balance between configuring **everything**
   through Nix and maintaining a few traditional configuration files. Going
   all-in on Nix-based configuration (especially with custom external NixOS

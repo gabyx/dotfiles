@@ -1,4 +1,4 @@
-# Decrypt the user secrets in `home/gabyx/config/secrets-list.nix`
+# Decrypt the user secrets in `home/config/secrets-list.nix`
 # to `/run/agenix/<name>` (owner: the main user).
 # The NixOS agenix module decrypts with the host key (root only), therefore
 # the agenix Home Manager module cannot be used.
@@ -6,7 +6,7 @@
 { config, lib, ... }:
 let
   user = config.settings.user.name;
-  configDir = ../home/gabyx/config;
+  configDir = ../home/config;
   secrets = import (configDir + "/secrets-list.nix");
 in
 {

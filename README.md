@@ -46,22 +46,22 @@ to your system or in a VM.
 ## Configuration Files
 
 Home Manager installs the configuration files in
-[`components/nix/home/gabyx/config`](components/nix/home/gabyx/config) (see
+[`components/nix/home/config`](components/nix/home/config) (see
 [`config.nix`](components/nix/home/gabyx/config.nix)) with `just switch`.
 
 ### Secrets
 
 The user secrets are `age`-encrypted files in the submodule
 [`components/secrets`](components/secrets) under `config/<rel>`. Each one has a
-symlink `components/nix/home/gabyx/config/<rel>` which points into the
+symlink `components/nix/home/config/<rel>` which points into the
 submodule. Nix reads the secrets over these symlinks.
 
 These files define the secrets:
 
-- [`secrets-list.nix`](components/nix/home/gabyx/config/secrets-list.nix): the
+- [`secrets-list.nix`](components/nix/home/config/secrets-list.nix): the
   secrets which NixOS decrypts, each with its file mode and the link target in
   `$HOME`.
-- [`agenix-rules.nix`](components/nix/home/gabyx/config/agenix-rules.nix): the
+- [`agenix-rules.nix`](components/nix/home/config/agenix-rules.nix): the
   recipients of each secret. All secrets are encrypted to the main `age` key
   and the 3 Yubikey `age-plugin-fido2-hmac` identities. The secrets in
   `secrets-list.nix` are also encrypted to the host keys of `desktop` and
@@ -96,7 +96,7 @@ The [`justfile`](components/secrets/justfile) in `components/secrets` wraps
 cd components/secrets
 
 # Edit one secret with `$EDITOR`. The path is relative to
-# `components/nix/home/gabyx/config` and needs a rule in `agenix-rules.nix`.
+# `components/nix/home/config` and needs a rule in `agenix-rules.nix`.
 just edit ssh/config.age
 
 # Re-encrypt all secrets, e.g. after a change of the recipients.
@@ -110,7 +110,7 @@ Both recipes:
    `~/.config/agenix/identity.<yubikey>.age-fido`) and write it to a temporary
    file in `$XDG_RUNTIME_DIR`,
 2. run `agenix -e <file>` or `agenix -r` with `RULES=./agenix-rules.nix` in
-   `components/nix/home/gabyx/config`,
+   `components/nix/home/config`,
 3. run `just move-all-to-secrets`, which moves the new files into the submodule
    and recreates the symlinks.
 
@@ -145,7 +145,7 @@ Generate an `age` identity for `normal`,`s1`, `s2` Yubikeys for the
 `age-plugin-fido2-hmac`. Useful for `gabyx secret get`.
 
 ```bash
-cd components/nix/home/gabyx/config
+cd components/nix/home/config
 age-plugin-fido2-hmac -g | RULES=./agenix-rules.nix agenix -e age/gabyx-s1-fido2-hmac.identity.age
 just move-all-to-secrets
 ```

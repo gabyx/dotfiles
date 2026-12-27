@@ -1,6 +1,6 @@
-# Configuration folders in `./config` (without secrets) installed to
+# Configuration folders in `../config` (without secrets) installed to
 # `$XDG_CONFIG_HOME`.
-# The folder `./config/git` is used in `git.nix`.
+# The folder `../config/git` is used in `git.nix`.
 {
   config,
   lib,
@@ -67,7 +67,7 @@ let
   link = recursive: name: {
     inherit name;
     value = {
-      source = ./config + "/${name}";
+      source = ../config + "/${name}";
       inherit recursive;
     };
   };
@@ -75,12 +75,12 @@ let
   copy = name: ''
     run mkdir -p "${config.xdg.configHome}/${name}"
     run cp -rT --no-preserve=mode,ownership --remove-destination \
-      "${./config + "/${name}"}" "${config.xdg.configHome}/${name}"
+      "${../config + "/${name}"}" "${config.xdg.configHome}/${name}"
   '';
 in
 {
   imports = [
-    ./config/lf/previewer.nix
+    ../config/lf/previewer.nix
   ];
 
   xdg.configFile = lib.listToAttrs (
@@ -90,7 +90,7 @@ in
   home.file = lib.listToAttrs (
     map (k: {
       name = ".ssh/${k}.pub";
-      value.source = ./config/ssh + "/${k}.pub";
+      value.source = ../config/ssh + "/${k}.pub";
     }) sshPublicKeys
   );
 
