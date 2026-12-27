@@ -44,16 +44,16 @@ in
       enable = true;
       package = pkgsUnstable.gnupg;
       homedir = gnupgDir;
-      # Do not write the Home Manager `gpg.conf`, it is linked below.
-      settings = lib.mkForce { };
+      # The whole `gpg.conf` (`mkForce` removes the Home Manager defaults).
+      settings = lib.mkForce {
+        keyserver = "hkps://keys.openpgp.org";
+        default-key = "F24F52A877FC8A640A836E1DF9E3B0FF9D4E7A81"; # GPG key fingerprint (public). gitleaks:allow
+      };
     };
 
     # The private keys stay encrypted (not decrypted by agenix),
     # `gabyx gnupg install` decrypts and imports them.
-    xdg.configFile = {
-      "gnupg/gpg.conf".source = ../../../secrets/config/gnupg/gpg.conf;
-    }
-    // lib.listToAttrs (
+    xdg.configFile = lib.listToAttrs (
       lib.concatMap (k: [
         {
           name = "gnupg/${k}-private.asc.age";
