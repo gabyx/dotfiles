@@ -64,6 +64,9 @@ in
             setopt PUSHD_SILENT              # Do not print the directory stack after pushd or popd.
 
             export LANG="en_US.UTF-8";
+
+            # New files are only accessible by the user (files 600, directories 700).
+            umask 077
           ''
         )
         (lib.mkAfter (plugins.init pkgsUnstable))

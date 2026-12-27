@@ -60,3 +60,5 @@ rm -f "$HOME/.ssh/config" \
     "$HOME/.ssh/gabyx"{,_s1,_s2}"_ed25519_fido2_yubikey"{,.pub} \
     "$HOME/.ssh/"{gabyx_ed25519,gabyx_rsa,codeberg_ed25519,github_ed25519}.pub
 rm -f "$HOME/.gnupg/gpg.conf"
+
+chmod -R u=rwX,go= ~/.config

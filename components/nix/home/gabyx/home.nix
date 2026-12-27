@@ -18,6 +18,7 @@
     ./shell.nix
     ./config.nix
     ./config-secrets.nix
+    ./gpg.nix
     ./git.nix
     ../config/lf/previewer.nix
     ./programs.nix
