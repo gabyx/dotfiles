@@ -3,7 +3,8 @@
 # with these public keys.
 # Usage: `RULES=./agenix-rules.nix agenix -e <name>.age`.
 let
-  chezmoi = "age1messaj8qqseag2nuvr5d453qqnkszt3rmwldvpjw8fapd0xfkajs7x6mld";
+  # Main age key (`home/config/age/main-key.age`).
+  mainKey = "age1messaj8qqseag2nuvr5d453qqnkszt3rmwldvpjw8fapd0xfkajs7x6mld";
 
   # Host Key (VM `vm-nixbot`)
   # Placeholder: replace `null` with the content of `/etc/ssh/ssh_host_ed25519_key.pub`
@@ -11,7 +12,7 @@ let
   hostvm-nixbot = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDlZ0UNSp5UYgp4lHdhN4LQRbvrcpsypyPKIqVLtcoSe";
 
   publicKeys = builtins.filter (k: k != null) [
-    chezmoi
+    mainKey
     hostvm-nixbot
   ];
 

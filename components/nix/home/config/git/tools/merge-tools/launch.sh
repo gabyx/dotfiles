@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =========================================================================================
-# Chezmoi Setup
+# Git Merge Tool Launcher
 #
 # @date 17.3.2023
 # @author Gabriel Nützi, gnuetzi@gmail.com

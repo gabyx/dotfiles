@@ -4,13 +4,14 @@
 # Usage: `RULES=./agenix-rules.nix agenix -e <rel-path>.age`.
 #
 # - The secrets which the NixOS activation decrypts (`./secrets-list.nix`)
-#   are encrypted to the chezmoi keys and the host keys.
-# - All other secrets are encrypted to the chezmoi keys only.
+#   are encrypted to the user keys and the host keys.
+# - All other secrets are encrypted to the user keys only.
 #
-# The passphrase-encrypted `chezmoi/key.age` has no rule.
+# The passphrase-encrypted main key `age/main-key.age` has no rule.
 let
-  chezmoiKeys = [
-    "age1messaj8qqseag2nuvr5d453qqnkszt3rmwldvpjw8fapd0xfkajs7x6mld" # chezmoi key
+  # The main age key and the 3 Yubikey `age-plugin-fido2-hmac` identities.
+  userKeys = [
+    "age1messaj8qqseag2nuvr5d453qqnkszt3rmwldvpjw8fapd0xfkajs7x6mld" # main key (`age/main-key.age`)
     "age1whpvz74mz67p0x86ex6yx88pdz3q7cs4h6mchwqky68axglf354s2atpha" # gabyx-normal-fido2-hmac
     "age1q926ezrgufxzgfaj3v0dzg6tz2u9wprypmz9ukqjea0l0dpxlqzqfp6jmf" # gabyx-s1-fido2-hmac
     "age1unj7ay9ncjlzeqmcrmz8pakawcljtphlppkuhfsafxvxgqaxku4qhmfhej" # gabyx-s2-fido2-hmac
@@ -30,7 +31,7 @@ let
   rule = file: {
     name = file;
     value.publicKeys =
-      chezmoiKeys
+      userKeys
       ++ (
         if builtins.elem file activationSecrets then
           [

@@ -21,15 +21,15 @@ const longDescInstall = `
       - '<name>-private.asc.age': the private key (age-encrypted).
       - '<name>-private.passphrase.age': its passphrase (age-encrypted).
       - '<name>-public.asc': the public key.
-    The age files are decrypted with the chezmoi age key, which is retrieved
+    The age files are decrypted with the main age key, which is retrieved
     like 'gabyx secret get' does (Bitwarden or prompt, cached with a Yubikey).
     Afterwards the known keys get the owner trust level 5.
 `
 
 const (
-	// Bitwarden item and field with the chezmoi age key.
-	chezmoiKeyBwID    = "3cc1b9eb-2504-4cec-8dda-b17501145099"
-	chezmoiKeyBwField = "login.password"
+	// Bitwarden item and field with the main age key.
+	mainKeyBwID    = "3cc1b9eb-2504-4cec-8dda-b17501145099" // Item ID (not a secret). gitleaks:allow
+	mainKeyBwField = "login.password"
 
 	ownerTrustLevel = "5"
 
@@ -77,7 +77,7 @@ func addInstallCmd(parent *cobra.Command) {
 			"Yubikey name (default: env. 'YUBIKEY_NAME' or 'normal').")
 	cmd.Flags().
 		StringVar(&args.keyCachePrefix, "key-cache", "",
-			"File prefix of the Yubikey-encrypted chezmoi age key "+
+			"File prefix of the Yubikey-encrypted main age key "+
 				"(default: '~/.config/agenix/identity', shared with 'just re-encrypt' in 'components/secrets').")
 
 	parent.AddCommand(cmd)
@@ -113,10 +113,10 @@ func install(args *installArgs) error {
 	}
 
 	identity, err := secretcmd.Get(
-		chezmoiKeyBwID, chezmoiKeyBwField, args.yubikey,
+		mainKeyBwID, mainKeyBwField, args.yubikey,
 		"Agenix encryption age identity: ", args.keyCachePrefix)
 	if err != nil {
-		return errors.AddContext(err, "could not get the chezmoi age key")
+		return errors.AddContext(err, "could not get the main age key")
 	}
 
 	// `XDG_RUNTIME_DIR` is a tmpfs only accessible by the user.

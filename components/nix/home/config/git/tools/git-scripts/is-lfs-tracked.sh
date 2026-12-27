@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =========================================================================================
-# Chezmoi Setup
+# Check if a File is Tracked by Git LFS
 #
 # @date 17.3.2023
 # @author Gabriel Nützi, gnuetzi@gmail.com

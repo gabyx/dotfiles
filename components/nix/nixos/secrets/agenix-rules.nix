@@ -4,7 +4,8 @@
 # Also the symlinkgs in this folder are not uses directly as
 # `agenix` can only read full files.
 let
-  chezmoi = "age1messaj8qqseag2nuvr5d453qqnkszt3rmwldvpjw8fapd0xfkajs7x6mld";
+  # Main age key (`home/config/age/main-key.age`).
+  mainKey = "age1messaj8qqseag2nuvr5d453qqnkszt3rmwldvpjw8fapd0xfkajs7x6mld";
 
   # Host Keys (Desktop)
   # Private key must be placed manually.
@@ -17,48 +18,48 @@ let
   rules = {
     # Restic backup repository password.
     "backup-password.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
     # SSH Access to the backup storage.
     "backup-storage-ssh-ed25519.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
     "backup-storage-ssh-ed25519.pub.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
     "backup-storage-known-hosts.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
 
     # Network Manager Secerets
     "networkmanager-secrets.env.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
 
     # Nix Caches
     "ssh-read-nix-cache-swisscustodian.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
 
     "nix-cache-conf.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
     "nix-cache-netrc.age".publicKeys = [
-      chezmoi
+      mainKey
       hostDesktop
       hostTuxedo
     ];
