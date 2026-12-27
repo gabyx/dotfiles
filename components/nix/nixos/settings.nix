@@ -52,19 +52,13 @@ in
 
         openssh.authKeyFiles = mkOption {
           description = "The authorized public key files.";
-          default = [ ../../config/private_dot_ssh/private_readonly_gabyx_ed25519.pub ];
+          default = [ ../home/gabyx/config/ssh/gabyx_ed25519.pub ];
           type = types.listOf (
             types.oneOf [
               types.str
               types.path
             ]
           );
-        };
-
-        chezmoi.workspace = mkOption {
-          description = "The chezmoi workspace to choose.";
-          default = "private";
-          type = types.str;
         };
       };
 
@@ -77,7 +71,7 @@ in
 
         openssh.authKeyFiles = mkOption {
           description = "The authorized public key files.";
-          default = [ ../../config/private_dot_ssh/private_readonly_gabyx_ed25519.pub ];
+          default = [ ../home/gabyx/config/ssh/gabyx_ed25519.pub ];
           type = types.listOf (
             types.oneOf [
               types.str

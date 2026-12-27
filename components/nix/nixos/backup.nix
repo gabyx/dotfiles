@@ -280,8 +280,6 @@ in
               (homeDir ".config/evolution")
               (homeDir ".local/share/evolution*")
 
-              (homeDir ".local/share/chezmoi")
-
               # Dconf
               (homeDir ".config/dconf")
             ]

@@ -113,5 +113,4 @@ map gd cd ~/Downloads
 map gp cd ~/Pictures
 map gr cd /persist/repos
 map gc cd ~/.config
-map gx cd ~/.local/share/chezmoi
 map gt cd ~/.local/share/Trash/files

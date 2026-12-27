@@ -3,7 +3,6 @@
   networking.hostName = "nixos-tuxedo";
 
   settings = {
-    user.chezmoi.workspace = "work";
     user.profile = "home-gabyx-work";
 
     networking = {
