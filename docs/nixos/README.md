@@ -64,14 +64,13 @@ install.
 - Learn the
   [Nix basics from the workshop](https://sdsc-ordes.github.io/technical-presentation/gh-pages/nix-workshop/part-1/#/title-slide).
 
-- The NixOS installation is customized using my [`dotfiles`](../../config)
-  managed through [`chezmoi`](https://www.chezmoi.io). The application of these
-  configuration files is only lightly integrated into the system. I
-  intentionally strike a balance between configuring **everything** through Nix
-  and maintaining a few traditional configuration files. Going all-in on
-  Nix-based configuration (especially with custom external NixOS module
-  extensions) can sometimes introduce unnecessary complexity — abstractions that
-  cause more problems than they solve.
+- The NixOS installation is customized using my
+  [`dotfiles`](../../components/nix/home/config) which Home Manager
+  installs. I intentionally strike a balance between configuring **everything**
+  through Nix and maintaining a few traditional configuration files. Going
+  all-in on Nix-based configuration (especially with custom external NixOS
+  module extensions) can sometimes introduce unnecessary complexity —
+  abstractions that cause more problems than they solve.
 
 ## Install NixOS into QEMU Virtual Machine
 
@@ -366,12 +365,12 @@ root partition.
 
 1. Login with the initial login `nixos` and default password `nixos`.
 
-1. Clone this repository to `~/.local/share/chezmoi` (the `chezmoi` source
-   directory). The system is rebuilt from the flake in this directory (see
+1. Clone this repository into a directory of your choice, for example
+   `~/dotfiles`. The system is rebuilt from the flake in this directory (see
    [Modify NixOS](#modify-nixos)), `/etc/nixos` is not used.
 
    ```shell
-   git clone https://github.com/gabyx/dotfiles ~/.local/share/chezmoi
+   git clone https://github.com/gabyx/dotfiles ~/dotfiles
    ```
 
 1. Change the password

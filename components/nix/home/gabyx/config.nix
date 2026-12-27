@@ -1,6 +1,6 @@
-# Configuration folders in `./config` (without secrets) installed to
+# Configuration folders in `../config` (without secrets) installed to
 # `$XDG_CONFIG_HOME`.
-# The folder `./config/git` is used in `git.nix`.
+# The folder `../config/git` is used in `git.nix`.
 {
   config,
   lib,
@@ -48,10 +48,26 @@ let
     "vlc" # Writes `vlcrc`.
   ];
 
+  # Single files, each one symlink into the Nix store. The folder also
+  # contains secrets (see `config-secrets.nix`).
+  files = [
+    "khal/config"
+    "restic/general-excludes.txt"
+    "vdirsyncer/config"
+  ];
+
+  # Public SSH keys installed to `~/.ssh`.
+  sshPublicKeys = [
+    "codeberg_ed25519"
+    "gabyx_ed25519"
+    "gabyx_rsa"
+    "github_ed25519"
+  ];
+
   link = recursive: name: {
     inherit name;
     value = {
-      source = ./config + "/${name}";
+      source = ../config + "/${name}";
       inherit recursive;
     };
   };
@@ -59,15 +75,24 @@ let
   copy = name: ''
     run mkdir -p "${config.xdg.configHome}/${name}"
     run cp -rT --no-preserve=mode,ownership --remove-destination \
-      "${./config + "/${name}"}" "${config.xdg.configHome}/${name}"
+      "${../config + "/${name}"}" "${config.xdg.configHome}/${name}"
   '';
 in
 {
   imports = [
-    ./config/lf/previewer.nix
+    ../config/lf/previewer.nix
   ];
 
-  xdg.configFile = lib.listToAttrs ((map (link false) folders) ++ (map (link true) recursiveFolders));
+  xdg.configFile = lib.listToAttrs (
+    (map (link false) folders) ++ (map (link true) recursiveFolders) ++ (map (link false) files)
+  );
+
+  home.file = lib.listToAttrs (
+    map (k: {
+      name = ".ssh/${k}.pub";
+      value.source = ../config/ssh + "/${k}.pub";
+    }) sshPublicKeys
+  );
 
   home.activation.copyConfigFolders = lib.hm.dag.entryAfter [ "writeBoundary" ] (
     lib.concatMapStrings copy copiedFolders

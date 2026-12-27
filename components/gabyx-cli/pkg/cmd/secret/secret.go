@@ -21,6 +21,7 @@ func AddCmd(root *cobra.Command) {
 	}
 
 	addGetCmd(secretCmd)
+	addApplyEvolutionCmd(secretCmd)
 
 	root.AddCommand(secretCmd)
 }

@@ -19,7 +19,7 @@ mkShell {
     pkgs.jack2
 
     pkgs.pipewire.jack
-    "/home/nixos/.local/share/chezmoi/tests/mod-desktop-0.0.12-linux-x86_64/mod-desktop/jack"
+    "${toString ../../../../tests}/mod-desktop-0.0.12-linux-x86_64/mod-desktop/jack"
   ];
 
   QT_PLUGIN_PATH = "${qt5.qtbase}/${qt5.qtbase.qtPluginPrefix}:${qt5.qtwayland.bin}/${qt5.qtbase.qtPluginPrefix}";

@@ -8,6 +8,7 @@
 {
   imports = [
     inputs.agenix.nixosModules.default
+    ./secrets-user.nix
   ];
 
   config = lib.mkIf config.settings.secrets.enable {

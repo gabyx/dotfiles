@@ -32,13 +32,13 @@
       extraLayouts.programmer-defy = {
         description = "Prog. Defy (US)"; # Must have the same naming as in the file !!!
         languages = [ "eng" ];
-        symbolsFile = ../../config/keyboard/linux/symbols/programmer-defy;
+        symbolsFile = ./keyboard/symbols/programmer-defy;
       };
 
       extraLayouts.programmer = {
         description = "Prog. Mx (US)";
         languages = [ "eng" ];
-        symbolsFile = ../../config/keyboard/linux/symbols/programmer;
+        symbolsFile = ./keyboard/symbols/programmer;
       };
     };
   };

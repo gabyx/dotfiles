@@ -280,8 +280,6 @@ in
               (homeDir ".config/evolution")
               (homeDir ".local/share/evolution*")
 
-              (homeDir ".local/share/chezmoi")
-
               # Dconf
               (homeDir ".config/dconf")
             ]
@@ -289,7 +287,6 @@ in
               # Persistent Repos
               (persistDir "music")
 
-              (persistDir "repos/chezmoi")
               (persistDir "repos/applications")
               (persistDir "repos/gabyx")
               (persistDir "repos/notes")

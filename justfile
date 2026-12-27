@@ -12,7 +12,6 @@ mod gabyx-cli "./components/gabyx-cli/justfile"
 
 # The host for which most commands work below.
 default_host := env("NIXOS_HOST", "not-defined")
-yubikey_name := env("YUBIKEY_NAME", "normal")
 
 # If the nix-output-monitor should be used.
 use_nom := env("USE_NOM", "true")
@@ -475,51 +474,6 @@ start *args:
 diff-to-main:
     git fetch origin; git diff "origin/main...HEAD"
 
-# Apply all configs, also encrypted ones.
-[group("chezmoi")]
-apply-configs *args:
-    #!/usr/bin/env nu
-    def --wrapped main [...args: string] {
-        ^just cm apply ...$args
-    }
-
-# Apply all configs but not encrypted ones.
-[group("chezmoi")]
-apply-configs-exclude-encrypted *args:
-    #!/usr/bin/env nu
-    def --wrapped main [...args: string] {
-        ^chezmoi -S "." apply --exclude encrypted ...$args
-    }
-
-# Encrypt a file using the encryption configured in `.chezmoi.yaml`.
-# This is using the public key.
-[no-cd]
-[group("chezmoi")]
-encrypt file:
-    #!/usr/bin/env nu
-    def --wrapped main [file: string] {
-        ^just cm encrypt $file
-    }
-
-# Decrypt a file using the encryption configured.
-# You need `store-keyfile-private-key` executed.
-[no-cd]
-[group("chezmoi")]
-decrypt file:
-    #!/usr/bin/env nu
-    def --wrapped main [...args: string] {
-        ^just cm decrypt ...$args
-    }
-
-# Decrypt and edit the file.
-# You need `store-keyfile-private-key` executed.
-[no-cd]
-decrypt-edit file:
-    #!/usr/bin/env nu
-    def --wrapped main [...args: string] {
-        ^just cm edit ...$args
-    }
-
 # Move all regular files in the repo to the secret folder.
 [group("secrets")]
 move-all-to-secrets:
@@ -536,6 +490,8 @@ move-all-to-secrets:
     }
 
 # Move a file to the secrets folder.
+# A file in `nix/home/config/<rel>` goes to `secrets/config/<rel>`,
+# all other files `<file>` go to `secrets/<file>`.
 [private]
 [group("secrets")]
 move-to-secrets file:
@@ -543,18 +499,25 @@ move-to-secrets file:
     def main [file: string] {
         cd "{{comp_dir}}"
 
+        let file = ($file | str replace --regex '^\./' '')
+        let secret_rel = ($file | str replace --regex '^nix/home/config/' 'config/')
+        let secret = $"secrets/($secret_rel)"
+
         let raw_d = ($file | path dirname)
         let d = if ($raw_d | is-empty) { "." } else { $raw_d }
 
-        mkdir $"secrets/($d)"
-        cp $file $"secrets/($file)"
+        mkdir ($secret | path dirname)
+        cp $file $secret
         rm $file
 
-        let points_to = (^realpath --relative-to $d $"secrets/($file)" | str trim)
+        let points_to = (^realpath --relative-to $d $secret | str trim)
         ^ln -s $points_to $file
     }
 
 # Align file name of link to secrets.
+# A secret in `secrets/config/<rel>` is linked from
+# `nix/home/config/<rel>`, all other secrets `secrets/<file>`
+# from `<file>`.
 [private]
 [group("secrets")]
 create-links-from-secrets file:
@@ -563,81 +526,20 @@ create-links-from-secrets file:
         cd "{{comp_dir}}"
 
         let file_rel = ($file | str replace --regex '^.*?secrets/' '')
-        let link = $file_rel
+        let link = ($file_rel | str replace --regex '^config/' 'nix/home/config/')
 
-        let raw_d = ($file_rel | path dirname)
+        let raw_d = ($link | path dirname)
         let d = if ($raw_d | is-empty) { "." } else { $raw_d }
-
-        let points_to = (^realpath --relative-to $d $file | str trim)
 
         let link_dir = ($link | path dirname)
         if ($link_dir | is-not-empty) {
             mkdir $link_dir
         }
 
+        let points_to = (^realpath --relative-to $d $file | str trim)
+
         # Only add the link if there is no such file existing.
-        # If it exists we re-added it in chezmoi.
         if not ($link | path exists) {
             ^ln -s $points_to $link
         }
     }
-
-# Wrapper to `chezmoi` which provides the necessary encryption key
-# temporarily and deletes it afterwards again.
-# Only used for invocations which need the private key.
-[no-cd]
-[group("chezmoi")]
-cm *args:
-    #!/usr/bin/env nu
-    def --wrapped main [...args: string] {
-        let key = $"($env.HOME)/.config/chezmoi/key"
-        mkdir $"($env.HOME)/.config/chezmoi"
-
-        # Emulate `trap cleanup EXIT`: always remove the key on the way out.
-        # let cleanup = {|| rm --force $key }
-
-        try {
-            if (($env.NO_ENCRYPTION_SETUP? | default "") == "true") {
-                print -e "Skip encryption setup."
-            } else {
-                let k = (
-                    ^nix run $"{{root_dir}}#gabyx-cli" -- secret get
-                        --bw-id "3cc1b9eb-2504-4cec-8dda-b17501145099"
-                        --bw-field "login.password"
-                        --yubikey "{{yubikey_name}}"
-                        --prompt "Chezmoi encryption age identity: "
-                        --file $"($env.HOME)/.config/chezmoi/key"
-                )
-                $k | save --force --raw $key
-            }
-
-            print -e "Running chezmoi ..."
-            ^chezmoi -S "." ...$args
-            print -e "Chezmoi done."
-
-            if ($args | any {|a| $a =~ "re-add" }) {
-                print -e "Re-add detected, running 'just move-all-to-secrets'"
-                ^just move-all-to-secrets
-            }
-        } catch {|err|
-            # do $cleanup
-            error make { msg: $"cm failed: ($err.msg)" }
-        }
-
-        # do $cleanup
-    }
-
-# Like `cm` but with no encryption.
-[group("chezmoi")]
-cmn *args:
-    #!/usr/bin/env nu
-    def --wrapped main [...args: string] {
-        with-env { NO_ENCRYPTION_SETUP: "true" } {
-            ^just cm --exclude encrypted ...$args
-        }
-    }
-
-# Delete the script state of chezmoi to rerun scripts.
-[group("chezmoi")]
-delete-chezmoi-script-state:
-    chezmoi -S "." state delete-bucket --bucket scriptState

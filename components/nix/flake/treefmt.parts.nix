@@ -32,7 +32,7 @@
 
         settings.global.excludes = [
           "wezterm/shell-integration.sh"
-          "components/config/keyboard/linux/docs/**"
+          "docs/keyboard/linux/docs/**"
           "**/*nmcli-rofi.sh"
         ];
 
