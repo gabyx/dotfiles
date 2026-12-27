@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 rm -rf "$HOME/.config/ardour9"
 rm -rf "$HOME/.config/avizo"
-rm -rf "$HOME/.config/Bazecor"
+# Keep the Bazecor state, delete only the file managed by Home Manager.
+rm -f "$HOME/.config/Bazecor/config.json"
 rm -rf "$HOME/.config/bluetooth"
 rm -rf "$HOME/.config/btop"
 # rm -rf "$HOME/.config/claude"
@@ -30,4 +31,5 @@ rm -rf "$HOME/.config/vimium"
 rm -rf "$HOME/.config/vlc"
 rm -rf "$HOME/.config/wezterm"
 rm -rf "$HOME/.config/zathura"
-rm -rf "$HOME/.config/zsh"
+# Keep `.zsh_history`, delete everything else in the folder.
+find "$HOME/.config/zsh" -mindepth 1 -maxdepth 1 ! -name ".zsh_history" -exec rm -rf {} +
