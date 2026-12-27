@@ -32,7 +32,7 @@ rm -rf "$HOME/.config/vlc"
 rm -rf "$HOME/.config/wezterm"
 rm -rf "$HOME/.config/zathura"
 # Keep `.zsh_history`, delete everything else in the folder.
-find "$HOME/.config/zsh" -mindepth 1 -maxdepth 1 ! -name ".zsh_history" -exec rm -rf {} +
+find "$HOME/.config/zsh" -mindepth 1 -maxdepth 1 -not -name ".zsh_history" -exec rm -rf {} +
 
 # Chezmoi removal (`migration/plan.md`): delete the files which chezmoi
 # deployed and Home Manager links now. Run once before the first `switch`.

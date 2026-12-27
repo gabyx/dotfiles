@@ -1,10 +1,8 @@
 <h1 align="center">
     <img src="https://raw.githubusercontent.com/NixOS/nixos-artwork/4c449b822779d9f3fca2e0eed36c95b07d623fd9/ng/out/nix.svg" style="margin-left: 20pt; width: 150px" align="center"/>
-    <span style="width:100px;display:inline-block;">+</span>
-    <img src="components/config/docs/logo.svg" style="margin-left: 20pt; width:150px" align="center"/>
     <br>
     <br>
-    Gabyx's Dotfiles & <br>NixOS Configuration
+    Gabyx's NixOS Configuration
     <br>
 </h1>
 
@@ -53,47 +51,77 @@ Home Manager installs the configuration files in
 
 ### Secrets
 
-The secrets are `age`-encrypted files in the submodule
-[`components/secrets`](components/secrets). The `.age` files in
-`components/nix/home/gabyx/config` are symlinks into this submodule.
+The user secrets are `age`-encrypted files in the submodule
+[`components/secrets`](components/secrets) under `config/<rel>`. Each one has a
+symlink `components/nix/home/gabyx/config/<rel>` which points into the
+submodule. Nix reads the secrets over these symlinks.
 
-- The NixOS agenix module decrypts the secrets in
-  [`secrets-list.nix`](components/nix/home/gabyx/config/secrets-list.nix) with
-  the host key `/persist/etc/ssh/host-ed25519` to `/run/agenix/<name>` (owner:
-  the user, see
-  [`secrets-user.nix`](components/nix/nixos/secrets-user.nix)).
-- Home Manager links them into `$HOME` (see
-  [`config-secrets.nix`](components/nix/home/gabyx/config-secrets.nix)).
+These files define the secrets:
 
-The recipients of each secret are in
-[`agenix-rules.nix`](components/nix/home/gabyx/config/agenix-rules.nix). To
-edit a secret and to re-encrypt all secrets use (in `components/secrets`):
+- [`secrets-list.nix`](components/nix/home/gabyx/config/secrets-list.nix): the
+  secrets which NixOS decrypts, each with its file mode and the link target in
+  `$HOME`.
+- [`agenix-rules.nix`](components/nix/home/gabyx/config/agenix-rules.nix): the
+  recipients of each secret. All secrets are encrypted to the main `age` key
+  and the 3 Yubikey `age-plugin-fido2-hmac` identities. The secrets in
+  `secrets-list.nix` are also encrypted to the host keys of `desktop` and
+  `tuxedo`.
+
+The secrets are deployed in two steps:
+
+1. The NixOS agenix module
+   ([`secrets-user.nix`](components/nix/nixos/secrets-user.nix)) decrypts each
+   secret in `secrets-list.nix` during the system activation (as `root`, with
+   the host key `/persist/etc/ssh/host-ed25519`) to `/run/agenix/<name>`, where
+   `<name>` is `<rel>` without `.age`. The owner is the user.
+2. Home Manager
+   ([`config-secrets.nix`](components/nix/home/gabyx/config-secrets.nix))
+   creates the links `~/<target>` → `/run/agenix/<name>`.
+
+Some secrets are deployed differently:
+
+- Evolution and GNOME Online Accounts (`evolution/**`, `goa-1.0/**`) have no
+  link, because the programs rewrite these files. Copy them with
+  `gabyx secret apply-evolution` (see [Mail & Calendar](#mail--calendar)).
+
+- The PGP private keys (`gnupg/*.age`) are not decrypted by NixOS. Home Manager
+  links the encrypted files into `~/.config/gnupg` (see [GnuPG](#gnupg)).
+
+#### Edit and Re-encrypt
+
+The [`justfile`](components/secrets/justfile) in `components/secrets` wraps
+`agenix`:
 
 ```shell
+cd components/secrets
+
+# Edit one secret with `$EDITOR`. The path is relative to
+# `components/nix/home/gabyx/config` and needs a rule in `agenix-rules.nix`.
 just edit ssh/config.age
+
+# Re-encrypt all secrets, e.g. after a change of the recipients.
 just re-encrypt
 ```
 
-Both recipes get the main `age` key with `gabyx secret get` (Bitwarden or
-prompt, cached with the Yubikey `YUBIKEY_NAME` in
-`~/.config/agenix/identity.<yubikey>.age-fido`), run `agenix` and then
-`just move-all-to-secrets`, which moves the edited files into the submodule and
-recreates the symlinks.
+Both recipes:
 
-### Encryption Key
+1. get the main `age` key with `gabyx secret get` (from Bitwarden or a prompt,
+   cached encrypted with the Yubikey `YUBIKEY_NAME` in
+   `~/.config/agenix/identity.<yubikey>.age-fido`) and write it to a temporary
+   file in `$XDG_RUNTIME_DIR`,
+2. run `agenix -e <file>` or `agenix -r` with `RULES=./agenix-rules.nix` in
+   `components/nix/home/gabyx/config`,
+3. run `just move-all-to-secrets`, which moves the new files into the submodule
+   and recreates the symlinks.
 
-The main `age` key is the passphrase-encrypted file
-[`chezmoi/key.age`](components/nix/home/gabyx/config/chezmoi/key.age), which
-was generated with:
+To add a secret, add its rule to `agenix-rules.nix` (and an entry to
+`secrets-list.nix` if NixOS should decrypt it), then run `just edit <rel>.age`.
+Commit in the submodule first, then the submodule pointer and the new symlink
+in this repository.
 
-```shell
-age-keygen > key
-age-keygen | tee | age -e --armor > key.age && rm key
-```
-
-where the printed private key `P` acts as the passphrase to decrypt `key.age`.
-The file is encoded in human-readable PEM format (`--armor`). Its public key is
-a recipient of all secrets.
+The system secrets in
+[`components/nix/nixos/secrets`](components/nix/nixos/secrets) have their own
+`agenix-rules.nix` and `justfile`.
 
 ### GnuPG
 
