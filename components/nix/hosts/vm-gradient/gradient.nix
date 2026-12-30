@@ -13,6 +13,12 @@ let
   url = "http://localhost:8080";
 in
 {
+  # Use the modules of the flake input, not the ones in nixpkgs (since `nixos-26.11`),
+  # which declare the same options.
+  disabledModules = [
+    "services/continuous-integration/gradient/default.nix"
+    "services/continuous-integration/gradient/worker.nix"
+  ];
   imports = [ inputs.vm-gradient-gradient.nixosModules.default ];
 
   services.gradient = {

@@ -23,9 +23,9 @@
     };
 
     # Nixpkgs (stuff for the system.)
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     # Nixpkgs (unstable stuff for certain packages.)
-    nixpkgs-unstable.url = "github:nixos/nixpkgs?rev=fe13242281a67641c0102cdb1087f0ebe586c7df";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs?rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
     # Secure Boot for NixOS.
@@ -64,7 +64,7 @@
 
     # Home-Manager for NixOS.
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -100,7 +100,7 @@
     };
 
     claude-code = {
-      url = "github:sadjow/claude-code-nix?ref=v2.1.289";
+      url = "github:sadjow/claude-code-nix?ref=v2.1.358";
     };
     agent-sandbox = {
       url = "github:archie-judd/agent-sandbox.nix";

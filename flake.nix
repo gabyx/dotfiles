@@ -56,7 +56,7 @@
     githooks.url = "github:gabyx/githooks?dir=nix";
     hardware.url = "github:NixOS/nixos-hardware";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     import-tree.url = "github:vic/import-tree";
@@ -80,9 +80,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixfmt-rs.url = "github:Mic92/nixfmt-rs";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-devenv.url = "github:cachix/devenv-nixpkgs?ref=ec3063523dcd911aeadb50faa589f237cdab5853";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs?rev=fe13242281a67641c0102cdb1087f0ebe586c7df";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs?rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     nvim-nightly.url = "github:nix-community/neovim-nightly-overlay";
     nvim-nvf.url = "github:NotAShelf/nvf";
     pedantix = {

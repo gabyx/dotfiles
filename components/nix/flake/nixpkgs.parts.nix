@@ -44,7 +44,7 @@ in
       # Use a 7 days behind a pinned unstable for security reasons.
       # To update run: `nix flake update multiverse` and `direnv reload`
       # and check the assert below and take the unstable tip commit.
-      pkgsUnstableCooldown = mvs.daysBehind "3ec636362e1816bc2f0888fa0fa2c69f1bc9e504" 7;
+      pkgsUnstableCooldown = mvs.daysBehind "08188e72276848880a783b2a36619fe3766f3173" 7;
 
       pkgsUnstable =
         assert lib.assertMsg (pkgsUnstableCooldown.multiverse.rev == inputs.nixpkgs-unstable.rev) ''

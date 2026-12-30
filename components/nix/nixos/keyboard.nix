@@ -44,10 +44,8 @@
   };
 
   # Logitech Receiver and Solaar Gui
-  hardware.logitech.wireless = {
-    enable = true;
-    enableGraphical = true;
-  };
+  hardware.logitech.wireless.enable = true;
+  programs.solaar.enable = true;
 
   # Tablets
   hardware.opentabletdriver.enable = true;

@@ -27,6 +27,9 @@
       plugins = [
         pkgsUnstable.nushellPlugins.formats
       ];
+
+      # Keep the behavior before `home-manager` 26.11 (default is `true` since then).
+      loadSessionVariables = false;
     };
   };
 }

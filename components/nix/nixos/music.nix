@@ -7,6 +7,23 @@
   packages,
   ...
 }:
+let
+  # Run all binaries of a JACK client with PipeWire's JACK library.
+  # This does the same as `pw-jack <app>`.
+  withPwJack =
+    pkg:
+    pkgs.symlinkJoin {
+      name = "${pkg.name}-pw-jack";
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        for f in "$out"/bin/*; do
+          wrapProgram "$f" \
+            --prefix LD_LIBRARY_PATH : "${config.services.pipewire.package.jack}/lib"
+        done
+      '';
+    };
+in
 {
   imports = [
     inputs.musnix.nixosModules.musnix
@@ -56,10 +73,10 @@
   };
 
   environment.systemPackages = [
-    pkgsUnstable.ardour # Music recording.
-    pkgsUnstable.reaper # Music recording.
+    (withPwJack pkgsUnstable.ardour) # Music recording.
+    (withPwJack pkgsUnstable.reaper) # Music recording.
 
-    pkgsUnstable.carla # Music plugins patchbar.
+    (withPwJack pkgsUnstable.carla) # Music plugins patchbar.
     pkgsUnstable.calf # Calf music plugins.
 
     pkgsUnstable.lsp-plugins # https://lsp-plug.in/?page=plugins
@@ -91,7 +108,7 @@
 
     kernel = {
       realtime = true;
-      packages = pkgs.linuxPackages_7_2;
+      packages = pkgs.linuxPackages.zfs_2_4;
     };
     das_watchdog.enable = true;
 
@@ -110,8 +127,8 @@
 
   # The musnix sets only PAM loginLimits but this is not used when starting with
   # sway/(hyprland?) which starts over systemd which override PAM limits?.
-  systemd.user.extraConfig = lib.mkIf config.settings.windowing.isTiling ''
-    DefaultLimitRTPRIO=99
-    DefaultLimitMEMLOCK=infinity
-  '';
+  systemd.user.settings.Manager = lib.mkIf config.settings.windowing.isTiling {
+    DefaultLimitRTPRIO = 99;
+    DefaultLimitMEMLOCK = "infinity";
+  };
 }
