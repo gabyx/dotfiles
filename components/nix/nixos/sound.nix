@@ -22,7 +22,8 @@
     alsa.enable = true;
     alsa.support32Bit = false;
     pulse.enable = true;
-    jack.enable = true;
+    # JACK clients are wrapped like `pw-jack` (see `music.nix`).
+    # `jack.enable` is deprecated because it sets `LD_LIBRARY_PATH` globally.
 
     wireplumber = {
       enable = true;

@@ -39,8 +39,8 @@ let
   juce = fetchFromGitHub {
     owner = "juce-framework";
     repo = "JUCE";
-    tag = "9.0.3";
-    hash = "sha256-eB5HvUiKXRAp53EApiX0jGNhXVtt83zD9TaNOhdQIjc=";
+    tag = "9.0.7";
+    hash = "sha256-0X8nP5T048zvleTWAK4jLvH5rDMYfIUE3q4BZuEyHy4=";
   };
 
   googletest = fetchFromGitHub {
@@ -85,14 +85,14 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "tone3000";
-  version = "0.0.12";
+  version = "0.0.14";
 
   src = fetchFromGitHub {
     owner = "tone-3000";
     repo = "tone3000-plugin";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-eqytMDN727rAUFCWkr1eSYpPwTdjtgPKpl1iusL/oWs=";
+    hash = "sha256-uqfw+9YpSsMyIBi/Lym8Dd8JurilDvr3RsDISmkjJYc=";
 
     # The original source has trouble.
     gitConfigFile = writeText "gitconfig" ''
@@ -142,7 +142,7 @@ stdenv.mkDerivation (finalAttrs: {
     # sources that live outside the project tree.
     substituteInPlace plugin/CMakeLists.txt \
       --replace-fail \
-        'source_group(TREE ''${CMAKE_CURRENT_SOURCE_DIR}/..)' \
+        'source_group(TREE ''${_repo})' \
         '# source_group(TREE ...) omitted: JUCE sources are supplied out-of-tree'
   '';
 
