@@ -1,6 +1,6 @@
 # The user secrets which the NixOS agenix module decrypts to
 # `/run/agenix/<name>` (`nixos/secrets-user.nix`) and Home Manager links
-# into `$HOME` (`home/gabyx/config-secrets.nix`).
+# into `$HOME` (`home/gabyx/secrets-user.nix`).
 #
 # - `src`: the symlink to the age file, relative to this folder.
 #   The secret name is `src` without the suffix `.age`.
@@ -25,17 +25,18 @@ let
     "f462daead0cf207034f64279f88ef22c69bb809f"
   ];
 
-  # A secret linked to `~/.config/<src without .age>`.
+  # A secret `<src without .age>`.
+  secretName = src: builtins.substring 0 (builtins.stringLength src - 4) src;
+
   config = src: mode: {
     inherit src mode;
-    target = ".config/${builtins.substring 0 (builtins.stringLength src - 4) src}";
+    target = ".config/${secretName src}";
   };
 
   # A secret linked to `~/.ssh/<name>`.
-  ssh = name: mode: {
-    src = "ssh/${name}.age";
-    target = ".ssh/${name}";
-    inherit mode;
+  ssh = src: mode: {
+    inherit src mode;
+    target = "./${secretName src}";
   };
 in
 [
@@ -63,13 +64,13 @@ in
 
   (config "yubikey/u2f_keys.age" "0400")
 
-  (ssh "config" "0600")
-  (ssh "gabyx_ed25519_fido2_yubikey" "0500")
-  (ssh "gabyx_ed25519_fido2_yubikey.pub" "0500")
-  (ssh "gabyx_s1_ed25519_fido2_yubikey" "0500")
-  (ssh "gabyx_s1_ed25519_fido2_yubikey.pub" "0500")
-  (ssh "gabyx_s2_ed25519_fido2_yubikey" "0500")
-  (ssh "gabyx_s2_ed25519_fido2_yubikey.pub" "0500")
+  (ssh "ssh/config.age" "0600")
+  (ssh "ssh/gabyx_ed25519_fido2_yubikey.age" "0500")
+  (ssh "ssh/gabyx_ed25519_fido2_yubikey.pub.age" "0500")
+  (ssh "ssh/gabyx_s1_ed25519_fido2_yubikey.age" "0500")
+  (ssh "ssh/gabyx_s1_ed25519_fido2_yubikey.pub.age" "0500")
+  (ssh "ssh/gabyx_s2_ed25519_fido2_yubikey.age" "0500")
+  (ssh "ssh/gabyx_s2_ed25519_fido2_yubikey.pub.age" "0500")
 
   # Evolution and GNOME Online Accounts: no link, because the programs
   # rewrite these files. Copied with `gabyx secret apply-evolution`.

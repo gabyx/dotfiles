@@ -17,7 +17,7 @@ import (
 const longDescInstall = `
     Imports the PGP keys in the GnuPG home directory '--gnupg-home'
     into its keyring. Home Manager links these files there
-    ('components/nix/home/gabyx/config-secrets.nix'):
+    ('components/nix/home/gabyx/secrets-user.nix'):
       - '<name>-private.asc.age': the private key (age-encrypted).
       - '<name>-private.passphrase.age': its passphrase (age-encrypted).
       - '<name>-public.asc': the public key.

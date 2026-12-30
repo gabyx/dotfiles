@@ -17,7 +17,7 @@
     ./tmux.nix
     ./shell.nix
     ./config.nix
-    ./config-secrets.nix
+    ./secrets-user.nix
     ./gpg.nix
     ./git.nix
     ../config/lf/previewer.nix

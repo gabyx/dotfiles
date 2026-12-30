@@ -15,9 +15,10 @@ in
       {
         age.secrets = lib.listToAttrs (
           map (s: {
-            name = lib.removeSuffix ".age" s.src;
+            name = "user/" + (lib.removeSuffix ".age" s.src);
             value = {
               file = builtins.path { path = configDir + "/${s.src}"; };
+
               owner = user;
               group = config.users.users.${user}.group;
               inherit (s) mode;

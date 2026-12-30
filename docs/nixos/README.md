@@ -141,6 +141,7 @@ Go to the section [first login](#first-login) for further instructions.
 ### Connect to VM over SSH
 
 1. Start the virtual machine with `just vm::start`.
+
 1. On the host inside a terminal connect over SSH with
 
    ```shell

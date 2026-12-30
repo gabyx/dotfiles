@@ -75,7 +75,7 @@ The secrets are deployed in two steps:
    the host key `/persist/etc/ssh/host-ed25519`) to `/run/agenix/<name>`, where
    `<name>` is `<rel>` without `.age`. The owner is the user.
 2. Home Manager
-   ([`config-secrets.nix`](components/nix/home/gabyx/config-secrets.nix))
+   ([`secrets-user.nix`](components/nix/home/gabyx/secrets-user.nix))
    creates the links `~/<target>` → `/run/agenix/<name>`.
 
 Some secrets are deployed differently:

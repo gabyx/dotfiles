@@ -11,7 +11,7 @@
 let
   secrets = import ../config/secrets-list.nix;
   linkedSecrets = builtins.filter (s: s ? target) secrets;
-  secretName = s: lib.removeSuffix ".age" s.src;
+  secretName = src: "user/" + (lib.removeSuffix ".age" src);
 in
 {
   imports = [
@@ -23,7 +23,7 @@ in
     home.file = lib.listToAttrs (
       map (s: {
         name = s.target;
-        value.source = config.lib.file.mkOutOfStoreSymlink osConfig.age.secrets.${secretName s}.path;
+        value.source = config.lib.file.mkOutOfStoreSymlink osConfig.age.secrets.${secretName s.src}.path;
       }) linkedSecrets
     );
 
