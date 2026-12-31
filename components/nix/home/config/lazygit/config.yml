@@ -138,8 +138,7 @@ git:
   remoteBranchSortOrder: date
   truncateCopiedCommitHashesTo: 12
 update:
-  method: prompt
-  days: 14
+  method: never
 refresher:
   refreshInterval: 10
   fetchInterval: 60
