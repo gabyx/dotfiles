@@ -23,9 +23,9 @@ bindkey -M menuselect 'k' vi-up-line-or-history
 bindkey -M menuselect 'l' vi-forward-char
 bindkey -M menuselect 'j' vi-down-line-or-history
 
-# Ctrl+Space and Ctrl+f for accept the autosuggestion.
+# Ctrl+Space for full autosuggestion and Ctrl+f for word suggestion.
 bindkey '^ ' autosuggest-accept
-bindkey '^f' autosuggest-accept
+bindkey '^f' forward-word
 
 # Map
 # - CTRL+R to history,
