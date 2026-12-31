@@ -92,7 +92,7 @@ in
     # pkgsUnstable.yabridgectl
     # pkgsUnstable.wineWow64Packages.yabridge
 
-    packages.tone3000-plugin
+    pkgsUnstable.tone3000
     packages.mt-powerdrumkit
   ];
 

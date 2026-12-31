@@ -19,7 +19,6 @@
       # Batman Timezone Converter.
       # batz = pkgs.callPackage ./batz { };
 
-      tone3000-plugin = pkgsUnstable.callPackage ./tone3000-plugin { };
       mt-powerdrumkit = pkgsUnstable.callPackage ./mt-powerdrumkit { };
 
       nvim = import ./nvim-nvf {
@@ -45,7 +44,6 @@
           ;
 
         inherit
-          tone3000-plugin
           mt-powerdrumkit
           ;
       };
